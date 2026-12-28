@@ -105,8 +105,8 @@ function renderSites() {
 	});
 }
 
-// Native lazy loading can fetch several screens of cards at once. Start the
-// first group immediately, then prefetch one row ahead as the reader scrolls.
+// Browsers can fetch lazy images several screens ahead. Limit card requests
+// to roughly one extra row, even when a tier wraps onto several rows.
 const ahead =
 	'IntersectionObserver' in window &&
 	new IntersectionObserver(
@@ -114,18 +114,18 @@ const ahead =
 			for (const { target, isIntersecting } of entries) {
 				if (!isIntersecting) continue;
 				ahead.unobserve(target);
-				if (!target.isConnected) continue;
-				for (const image of target.querySelectorAll('img[data-src]')) {
-					image.src = image.dataset.src;
-					image.removeAttribute('data-src');
-				}
+				if (!target.isConnected || !target.dataset.src) continue;
+				target.src = target.dataset.src;
+				target.removeAttribute('data-src');
 			}
 		},
 		{ rootMargin: '220px' },
 	);
 
-function renderGroup(section, group, list, defer = false) {
-	if (ahead) ahead.unobserve(section);
+function renderGroup(section, group, list) {
+	if (ahead) {
+		for (const image of section.querySelectorAll('img[data-src]')) ahead.unobserve(image);
+	}
 	const limit = narrow.matches ? 4 : 6;
 	const page = Math.min(pages.get(group) || 0, Math.ceil(list.length / limit) - 1);
 	pages.set(group, page);
@@ -142,9 +142,11 @@ function renderGroup(section, group, list, defer = false) {
 			? ''
 			: `<div class="results">${list
 					.slice(page * limit, (page + 1) * limit)
-					.map((item) => card(item, active, checked(item), defer))
+					.map((item) => card(item, active, checked(item), !!ahead))
 					.join('')}</div>${pager(page, list.length, limit, group || 'results')}`);
-	if (defer && !closed) ahead.observe(section);
+	if (ahead) {
+		for (const image of section.querySelectorAll('img[data-src]')) ahead.observe(image);
+	}
 }
 
 let groups = new Map();
@@ -175,7 +177,7 @@ function renderItems(reset = true) {
 	if (ahead) ahead.disconnect();
 	for (const [group, list] of groups) {
 		const section = document.createElement('section');
-		renderGroup(section, group, list, !!ahead && fragment.childElementCount > 0);
+		renderGroup(section, group, list);
 		fragment.append(section);
 	}
 	collection.replaceChildren(fragment);

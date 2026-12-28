@@ -68,6 +68,19 @@ try {
 	});
 	console.log('Cold local load at 1280 x 900', metrics);
 	assert.ok(metrics.cards <= 36 && metrics.requests <= 16 && metrics.bytes < 300000);
+	assert.equal(await q('link[rel=preload][as=image]').count(), 0);
+	assert.equal(await q('img:not([loading=lazy])').count(), 0);
+	assert.ok(await q('.scene').evaluate((image) => image.naturalWidth > 0));
+	// The first row of Iron is near the viewport. Its second row should still be waiting.
+	const iron = q('[data-group="Iron"] img');
+	assert.ok(await iron.first().evaluate((image) => image.naturalWidth > 0));
+	const deferred = iron.last();
+	assert.ok(
+		await deferred.evaluate((image) => {
+			const url = new URL(image.dataset.src, document.baseURI);
+			return !image.src && image.dataset.src && !performance.getEntriesByName(url.href).length;
+		}),
+	);
 	const checkSidebar = async () => {
 		const bounds = await q('#sidebar').boundingBox();
 		// Browser scroll offsets round to whole pixels, while rows have fractional heights.
@@ -86,6 +99,8 @@ try {
 	await click('#undo');
 	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 	await checkSidebar();
+	await deferred.scrollIntoViewIfNeeded();
+	await page.waitForFunction((image) => image.naturalWidth > 0, await deferred.elementHandle());
 	await page.evaluate(() => window.scrollTo(0, 0));
 	await q('[data-group="Steel"] .entry').first().scrollIntoViewIfNeeded();
 	await page.waitForFunction(
@@ -181,6 +196,9 @@ try {
 	await click('.where button');
 	assert.ok((await q('#detail a.loc').count()) > 1);
 	assert.ok(await q('#detail a[href*="awakening.wiki"]').count());
+	assert.equal(await q('#detail img:not([loading=lazy])').count(), 0);
+	await q('#detail .art img').evaluate((image) => image.decode());
+	await q('#detail .loc img').first().evaluate((image) => image.decode());
 	await click('#detail .check');
 	await count(4);
 	await page.keyboard.press('Escape');

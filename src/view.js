@@ -16,7 +16,7 @@ export function mapLink(site, content, cls = '') {
 
 function art(item, defer = false) {
 	const icon = item.photo
-		? `<img ${defer ? 'data-src' : 'src'}="assets/items/${item.photo}.webp" alt="" width="208" height="208" decoding="async">`
+		? `<img ${defer ? 'data-src' : 'src'}="assets/items/${item.photo}.webp" alt="" width="208" height="208" loading="lazy" decoding="async">`
 		: ic(item.type, 42);
 	return `<span class="art">${icon}</span>`;
 }
@@ -43,7 +43,7 @@ export function detail(item, done) {
 	const locations = item.sources
 		.map(({ site, note }) => {
 			const icon = site.icon
-				? `<img src="images/${esc(site.icon)}" alt="${esc(site.kind)}" width="20" height="20">`
+				? `<img src="images/${esc(site.icon)}" alt="${esc(site.kind)}" width="20" height="20" loading="lazy" decoding="async">`
 				: ic('pin');
 			const label = `<span>${esc(site.name)} ${esc(note)}${site.region ? `<br><small>${esc(site.region)}</small>` : ''}</span>`;
 			return mapLink(
