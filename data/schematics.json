@@ -2146,6 +2146,66 @@
     ],
     "Duraluminum": [
         {
+            "name": "Bene Gesserit Armor Set",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                "Completing Bene Gesserit Questline"
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Mentat Light Armor Set",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                "Completing Mentat Questline"
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Planetologist Light Armor Set",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                "Completing Planetoligist Questline"
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Swordmaster Heavy Armor Set",
+            "types": [
+                "Armor",
+                "Heavy"
+            ],
+            "location": [
+                "Completing Swordmaster Questline"
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Trooper Heavy Armor Set",
+            "types": [
+                "Armor",
+                "Heavy"
+            ],
+            "location": [
+                "Completing Trooper Questline"
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
             "name": "Acheronian Boots",
             "types": [
                 "Armor",
@@ -2338,6 +2398,18 @@
             "image": "af5f88491fa0368ac4713ccbc2952c9a96f028724b8ee27fd33ae4aee5ecc1e7.png"
         },
         {
+            "name": "Bite Back Blade",
+            "types": [
+                "Weapon",
+                "Melee"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
             "name": "Bluddshot Buggy Engine Mk5",
             "types": [
                 "Vehicle",
@@ -2456,6 +2528,30 @@
             ],
             "url": "https://awakening.wiki/Cope",
             "image": "45c146a39c330ab347a485425f616594ca8d3e3972426ba2385798eae4dd072e.png"
+        },
+        {
+            "name": "Double-sealed Stilltent",
+            "types": [
+                "Tool",
+                "Stilltent"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "https://awakening.wiki/Double-sealed_Stilltent",
+            "image": "0e8304aa6f4d49092e62f89208f41afe1538c34e56e4cf62f20578e41efa8d7b.png"
+        },
+        {
+            "name": "Dune Dancer Stillsuit Garment",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
         },
         {
             "name": "Extravagant Message",
@@ -2734,16 +2830,400 @@
             "image": "6429fafbb7caeb7a31ffe6bd9d5e564b774480dff09ce61de1190ab766d0fc25.png"
         },
         {
-            "name": "Double-sealed_Stilltent",
+            "name": "Piter's Disruptor",
             "types": [
-                "Tool",
-                "Stilltent"
+                "Weapon",
+                "Ranged"
             ],
             "location": [
                 ""
             ],
-            "url": "https://awakening.wiki/Double-sealed_Stilltent",
-            "image": "0e8304aa6f4d49092e62f89208f41afe1538c34e56e4cf62f20578e41efa8d7b.png"
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Rattler Boost Module Mk5",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Relentless",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Saturine Stillsuit Boots",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Saturine Stillsuit Garment",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Saturine Stillsuit Gloves",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Saturine Stillsuit Mask",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Scorchbolt",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Scrubber",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Shaded Hood",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Shaitan's Tongue",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Starburst",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Station Garb",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Station Gauntlets",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Steady Assault Boost Module Mk5",
+            "types": [
+                "Vehicle",
+                "Aerial"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Steady Treadwheel Boost Module Mk5",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Stim-Leggings",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Stormrider Boost Module Mk5",
+            "types": [
+                "Vehicle",
+                "Aerial"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Swift Treadwheel Engine Mk5",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Syndicate Boots",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Syndicate Chestplate",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Syndicate Gauntlets",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Syndicate Helmet",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Syndicate Impaler",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Syndicate Pants",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Taqwa's Double",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Tarl Cutteray",
+            "types": [
+                "Tool",
+                "Cutteray"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Tarl Softstep Boots",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Emperor's Wings Mk5",
+            "types": [
+                "Tool",
+                "Shield"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Thufir's Best",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Way of the Desert",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Wayfinder Helm",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Young Sparky",
+            "types": [
+                "Tool",
+                "Power Pack"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
         }
     ],
     "Plastanium": [
@@ -2962,6 +3442,18 @@
             ],
             "url": "https://awakening.wiki/Compact_Compactor_Mk6",
             "image": "803526a226c99d4c16eab065d468ec83e3ec2bff0d7f350541150ff24bf1f599.png"
+        },
+        {
+            "name": "Crew Chief's Stillsuit Garment",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
         },
         {
             "name": "Dampened Sandcrawler Treads",
@@ -3370,6 +3862,546 @@
             ],
             "url": "https://awakening.wiki/Pincushion_Gauntlets",
             "image": "5a18c7144f5cf54aafe56d4f704078b07cb07d0e32430621482b37c922c1f2b4.png"
+        },
+        {
+            "name": "Pincushion Helmet",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Pincushion Pants",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Plasma Cannon",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Power Harness",
+            "types": [
+                "Armor",
+                "Heavy"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Rattler Boost Module Mk6",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Regis Burst Drillshot",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Regis Disruptor Pistol",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Regis Tripleshot Repeating Rifle",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Replica Pulse-knife",
+            "types": [
+                "Weapon",
+                "Melee"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Replica Pulse-sword",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Roc Carrier Wing",
+            "types": [
+                "Vehicle",
+                "Aerial"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Salusan Vengeance",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Sardaukar Intimidator",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Seethe",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Sentinel Belt",
+            "types": [
+                "Tool",
+                "Suspensor"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Shaddam's Bladder",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Shellburster",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Shishakli's Bite",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Spike Hilt Sword",
+            "types": [
+                "Weapon",
+                "Melee"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Static Needle",
+            "types": [
+                "Weapon",
+                "Melee"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Steady Assault Boost Module Mk6",
+            "types": [
+                "Vehicle",
+                "Aerial"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Steady Carrier Boost Module Mk6",
+            "types": [
+                "Vehicle",
+                "Aerial"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Steady Treadwheel Boost Module Mk6",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Stormrider Boost Module Mk6",
+            "types": [
+                "Vehicle",
+                "Aerial"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Swift Treadwheel Engine Mk6",
+            "types": [
+                "",
+                ""
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Tabr Softstep Boots",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Ancient Way",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Baron's Bloodbag",
+            "types": [
+                "Tool",
+                "Bloodbag"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Emperor's Wings Mk6",
+            "types": [
+                "Tool",
+                "Suspensor"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Forge Boots",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Forge Chestpiece",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Forge Gloves",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Forge Helmet",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "The Forge Pants",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Upgraded Regis Spice Container",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Vaporizer",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Villari's Stillsuit Boots",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Villari's Stillsuit Garment",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Villari's Stillsuit Gloves",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Villari's Stillsuit Mask",
+            "types": [
+                "Armor",
+                "Stillsuit"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Walker Sandcrawler Engine Mk6",
+            "types": [
+                "Vehicle",
+                "Land"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Way of the Misr",
+            "types": [
+                "Weapon",
+                "Ranged"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Wayfinder Helm",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Young Sparky Mk6",
+            "types": [
+                "Tool",
+                "Power Pack"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
+        },
+        {
+            "name": "Yueh's Reaper Gloves",
+            "types": [
+                "Armor",
+                "Light"
+            ],
+            "location": [
+                ""
+            ],
+            "url": "",
+            "image": ""
         }
     ]
 }

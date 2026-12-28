@@ -1,0 +1,44 @@
+import { saveKeys } from './progress.js';
+
+export function loadCatalog({ entries, sites, icons }) {
+	const tiers = new Map(),
+		types = new Map();
+	sites.forEach((s, id) => Object.assign(s, { id, icon: icons[s.kind], items: [] }));
+	const items = entries.map(([tier, name, type, sub, photo, url, locations], id) => {
+		const sources = locations.map(([index, note]) => ({ site: sites[index], note }));
+		const search = [
+			name,
+			tier,
+			type,
+			sub,
+			...sources.flatMap(({ site, note }) => [site.name, site.region, site.kind, note]),
+		]
+			.join(' ')
+			.toLowerCase();
+		const item = {
+			id,
+			tier,
+			name,
+			type,
+			sub,
+			photo,
+			url,
+			sources,
+			search,
+			keys: saveKeys(tier, name),
+		};
+		if (!tiers.has(tier)) tiers.set(tier, []);
+		tiers.get(tier).push(item);
+		if (!types.has(type)) types.set(type, new Set());
+		if (sub) types.get(type).add(sub);
+		for (const { site } of sources) site.items.push(item);
+		return item;
+	});
+	return {
+		items,
+		tiers,
+		types,
+		sites,
+		all: { id: -1, name: 'All schematics', region: 'Arrakis', items },
+	};
+}

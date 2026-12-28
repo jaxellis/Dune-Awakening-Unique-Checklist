@@ -28,3 +28,6 @@ Thumbs.db
 
 # Ignore images/output if you prefer (optional)
 # output/images/
+
+# Build dependencies
+node_modules/

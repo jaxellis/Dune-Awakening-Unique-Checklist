@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="theme-color" content="#171412" />
+		<meta
+			name="description"
+			content="Collect unique Dune Awakening schematics, track missing items and open farming locations on the Arrakis map."
+		/>
+		<title>Dune Awakening – Unique Schematics Checklist</title>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%23171412'/%3E%3Cpath d='M6 9h15a11 11 0 0 1 0 22H6' fill='none' stroke='%23ffad60' stroke-width='4'/%3E%3C/svg%3E"
+		/>
+		<link rel="preload" as="image" href="assets/arrakis.webp" />
+		<style>
+			/* STYLE */
+		</style>
+	</head>
+	<body>
+		<div class="surface">
+			<header class="bar">
+				<div class="logo" aria-label="Dune Awakening">
+					<svg
+						aria-hidden="true"
+						width="84"
+						height="19"
+						viewBox="0 0 100 20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="3"
+					>
+						<path
+							d="M0 2h10a8 8 0 0 1 0 16H0M27 1v9a9 8 0 0 0 18 0V1M55 19v-9a9 8 0 0 1 18 0v9M82 2h18M82 18h18"
+						/>
+						<circle cx="91" cy="10" r=".8" />
+					</svg>
+					<span>AWAKENING</span>
+				</div>
+				<span class="descriptor">Unique Schematics</span>
+				<div class="overall">
+					<div class="progress-info" aria-live="polite">
+						<b id="count">0</b> / <span id="total"></span> <span class="suffix">collected</span
+						><em id="percentage"></em>
+					</div>
+					<div class="track"><i></i></div>
+				</div>
+				<div class="tools">
+					<button
+						id="undo"
+						data-icon="undo"
+						title="Undo (Ctrl+Z)"
+						aria-label="Undo"
+						disabled
+					></button>
+					<button
+						id="redo"
+						data-icon="redo"
+						title="Redo (Ctrl+Shift+Z)"
+						aria-label="Redo"
+						disabled
+					></button>
+					<button
+						data-dialog="settings"
+						data-icon="settings"
+						aria-label="Manage progress"
+						title="Manage progress"
+					></button>
+				</div>
+			</header>
+			<div id="warning" role="alert" hidden></div>
+			<div class="split">
+				<aside id="sidebar">
+					<div class="aside-title mini"><span data-icon="map"></span>Farming sites</div>
+					<label class="box find"
+						><span data-icon="search"></span
+						><input
+							id="location-search"
+							type="search"
+							aria-label="Find a location or region"
+							placeholder="Find a location"
+					/></label>
+					<button id="rank" aria-pressed="false">Most missing first</button>
+					<nav aria-label="Filter by farming site">
+						<div id="site-list"></div>
+						<div class="empty" role="status" hidden>No matching sites</div>
+					</nav>
+				</aside>
+				<main class="main">
+					<button class="mobile" data-dialog="mobile-sites">
+						<span data-icon="map"></span><span class="mini">Farming site</span
+						><span id="mobile-site"></span><span data-icon="down"></span>
+					</button>
+					<div class="hero">
+						<div class="scene"></div>
+						<div class="mini" id="region"></div>
+						<h1></h1>
+						<div class="info"></div>
+					</div>
+					<div class="body">
+						<div class="filterline">
+							<label class="box find"
+								><span data-icon="search"></span
+								><input
+									id="search"
+									type="search"
+									aria-label="Search schematics, types and locations"
+									placeholder="Search schematics"
+							/></label>
+							<label class="box select"
+								><select id="tier" aria-label="Material tier">
+									<option value="">All tiers</option></select
+								><span data-icon="down"></span
+							></label>
+							<button class="box select" id="type" data-dialog="types">
+								<span>All types</span><span data-icon="down"></span>
+							</button>
+							<label class="missing"><input id="missing" type="checkbox" />Missing only</label>
+						</div>
+						<div id="collection"></div>
+						<noscript>Enable JavaScript to use the checklist.</noscript>
+					</div>
+				</main>
+			</div>
+		</div>
+		<dialog id="mobile-sites" aria-label="Farming sites">
+			<button class="close" data-close aria-label="Close" data-icon="close"></button>
+		</dialog>
+		<dialog class="sheet" id="detail" aria-labelledby="item-name"></dialog>
+		<dialog class="sheet" id="types" aria-labelledby="filter-title">
+			<div class="top">
+				<h2 id="filter-title">Item types</h2>
+				<button data-close aria-label="Close" data-icon="close"></button>
+			</div>
+			<div id="options"></div>
+			<div class="actions">
+				<button id="reset-types">Clear types</button
+				><button class="primary" data-close>Done</button>
+			</div>
+		</dialog>
+		<dialog class="sheet" id="settings" aria-labelledby="settings-title">
+			<div class="top">
+				<h2 id="settings-title">Manage progress</h2>
+				<button data-close aria-label="Close" data-icon="close"></button>
+			</div>
+			<p>Progress saves in this browser. Export a backup to move it to another device.</p>
+			<div class="actions">
+				<button id="export">Export JSON</button><button id="import">Import JSON</button>
+			</div>
+			<input id="file" type="file" accept=".json,application/json" hidden />
+			<h3 class="mini">Entire collection</h3>
+			<div class="actions">
+				<button id="check-all">Check all</button><button id="uncheck-all">Uncheck all</button>
+			</div>
+			<button id="clear">Reset progress</button>
+		</dialog>
+		<div id="toast" role="status" hidden></div>
+		<script type="application/json" id="catalog">
+			/* DATA */
+		</script>
+		<script>
+			/* SCRIPT */
+		</script>
+	</body>
+</html>

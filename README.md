@@ -25,7 +25,9 @@ This repository contains the source code for the Dune Awakening Unique Schematic
 ## 🎮 How to Use
 
 1. Visit the [live site](https://jaxellis.github.io/Dune-Awakening-Unique-Checklist/)
-2. Check off schematics as you collect them
+2. Use a card’s checkbox to track an item. Open the card for its sources and wiki link.
+3. Pick a farming site or search by region. The arrows beside mapped sites and the location names on cards open MapGenie. **Most missing first** ranks sources by uncollected schematics, including sources without a map pin.
+4. Use **Manage progress** in the header for backups and collection-wide actions. Undo and redo support Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z.
 
 ## 📁 Project Structure
 
@@ -34,23 +36,44 @@ This repository contains the source code for the Dune Awakening Unique Schematic
 │   ├── schematics.json      # All unique schematic data
 │   ├── locations.json       # Farming location information
 │   └── location_icons.json  # Location icon mappings
-├── images/                  # Schematic item images
-├── scripts/                 # JavaScript modules
-├── styles/                  # CSS stylesheets
+├── images/                  # Source images and location icons
+├── assets/                  # Landscape and built WebP thumbnails
+├── src/                     # App, storage, rendering and CSS
+├── tests/                   # Data, save compatibility and browser tests
 ├── python scripts/          # Utility scripts for data management
-└── index.html              # Main application entry point
+├── index.template.html      # Editable page
+├── build.js                 # Static build
+└── index.html               # Generated GitHub Pages entry point
 ```
 
 ## 🛠️ Development
 
-This is a static web application built with vanilla JavaScript, HTML, and CSS. No build process or dependencies required - just open `index.html` in a browser.
+The generated site uses vanilla JavaScript and relative asset paths. Open `index.html` directly for a preview. To change the site, edit `src/`, `index.template.html` or the JSON data and rebuild with Node.js 22+.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+For the browser suite, install the matching headless Chromium once with `npx playwright-core install chromium --only-shell`, then run `npm run test:browser`. This serves the build locally at the GitHub Pages project path in a temporary browser profile.
+
+### GitHub Pages
+
+Keep the generated `index.html` and `assets/` together with the location icons in `images/` when publishing from the repository root. The build bundles the CSS, code and compact catalog into the page. It generates WebP thumbnails separately so the browser can cache them and skip offscreen tiers. Hosting requires no Node.js runtime. The previous `scripts/` and `styles/` directories are unused by this build.
+
+### Save compatibility
+
+The checklist still uses `dune-awakening-checklist-v1` on the same browser origin and exports a JSON object of boolean flags. Loading a save leaves its bytes untouched. Keep saved keys stable when changing item names. Add aliases to `saveKeys` in `src/progress.js` and cover them in the compatibility tests.
+
+The Stilltent retains its published underscore key and accepts the newer spelling. The two Wayfinder Helms inherit any old shared flag and can then be changed independently. A local preview, another browser or a different domain has separate storage. Use export and import to transfer progress.
 
 ### Python Scripts
 
 The `python scripts/` directory contains utility scripts:
 
 - `image.py` - Downloads schematic images from the wiki
-- `update_file_names.py` - Manages file naming and asset references
+- `update_file_names.py` - Legacy helper for the original script and stylesheet layout. The current build handles bundling directly.
 
 ## 📝 Data Sources
 

@@ -1,0 +1,24 @@
+{
+    "name": "dune-awakening-unique-checklist",
+    "version": "1.0.0",
+    "description": "Dune Awakening Unique Schematics Checklist - Track all unique schematics across Arrakis",
+    "type": "module",
+    "scripts": {
+        "build": "node build.js",
+        "test": "node --test tests/*.test.js",
+        "test:browser": "node tests/browser.js"
+    },
+    "keywords": [
+        "dune",
+        "awakening",
+        "schematics",
+        "checklist"
+    ],
+    "author": "Jaxellis",
+    "license": "MIT",
+    "devDependencies": {
+        "esbuild": "^0.28.2",
+        "playwright-core": "^1.66.1",
+        "sharp": "^0.34.5"
+    }
+}
