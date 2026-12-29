@@ -16,18 +16,65 @@ test('build covers the current data with unique stable keys and valid local asse
 	assert.equal(new Set(items.map((i) => i.keys[0])).size, items.length);
 	assert.ok(items.every((i) => isChecked({}, i) === false));
 	for (const item of items) {
-		if (item.photo) assert.ok(existsSync('assets/items/' + item.photo + '.webp'));
+		assert.ok(item.photo && existsSync('assets/items/' + item.photo + '.webp'), item.name);
+		assert.ok(item.sources.length, item.name);
+		assert.ok(item.sub && item.type !== 'Other', item.name);
 		assert.deepEqual(item.keys, saveKeys(item.tier, item.name));
 	}
 	for (const s of catalog.sites) {
+		assert.equal(s.items.length, new Set(s.items).size, s.name);
 		if (s.icon) assert.ok(existsSync('images/' + s.icon));
-		if (s.url)
-			assert.match(
-				s.url,
-				/^https:\/\/mapgenie\.io\/dune-awakening\/maps\/arrakis\?locationIds=\d+$/,
-			);
+		if (!s.url) continue;
+		const { protocol, hostname, pathname, search, hash } = new URL(s.url);
+		assert.equal(protocol, 'https:');
+		if (hostname === 'gamesomg.com') {
+			assert.equal(s.region, 'Polar Sink');
+			assert.equal(pathname, '/dune-awakening-polar-sink-map/');
+			assert.match(hash, /^#pin=[a-f0-9]{8}$/);
+		} else if (hostname === 'dune.gaming.tools') {
+			assert.match(pathname, /^\/testing-stations\/dungeon_(ecolab_\d{3}|thefacility|thepit)$/);
+		} else {
+			assert.equal(hostname, 'mapgenie.io');
+			assert.equal(pathname, '/dune-awakening/maps/arrakis');
+			assert.match(search, /^\?locationIds=\d+$/);
+		}
 	}
 	assert.ok(existsSync('assets/arrakis.webp'));
+});
+test('Blood and Ice tracks unique unlocks once across grades and farming sites', () => {
+	const expansion = items.filter((i) => i.search.includes('blood and ice'));
+	assert.equal(expansion.length, 135);
+	assert.equal(expansion.filter((i) => i.type === 'Augment' && i.sub === 'Vehicle').length, 24);
+	assert.equal(new Set(items.map((i) => i.url)).size, items.length);
+	assert.ok(!items.some((i) => ['Thumper', 'Boots of Ginaz', 'Thermo-cap'].includes(i.name)));
+	const facility = catalog.sites.find((s) => s.name === 'The Facility');
+	assert.equal(facility.region, 'Polar Sink');
+	assert.equal(facility.items.length, 55);
+	const mask = expansion.find((i) => i.name === "Hannivar's Insulated Stillsuit Mask");
+	assert.match(mask.search, /xingow .*g1 .*g5 .*processed ice/);
+	assert.ok(mask.search.includes('exploring the polar cap'));
+	assert.ok(expansion.find((i) => i.name === 'Flickering Aegis').search.includes('house scrip'));
+	const house = items.find((i) => i.name === 'House Heavy Caliber Upgrade');
+	assert.ok(house.search.includes('of politics and recollection'));
+	assert.notEqual(house.keys[0], items.find((i) => i.name === 'Heavy Caliber Upgrade').keys[0]);
+});
+test('corrected schematic names round-trip the original collection keys', () => {
+	const renames = [
+		['Bene Gesserit Light Armor Set', 'bene gesserit armor set'],
+		['Swordmaster Light Armor Set', 'swordmaster heavy armor set'],
+		['Young Sparky Mk5', 'young sparky'],
+		...['Boots', 'Garment', 'Gloves', 'Mask'].map((piece) => [
+			'Saturnine Stillsuit ' + piece,
+			'saturine stillsuit ' + piece.toLowerCase(),
+		]),
+	];
+	for (const [name, oldKey] of renames) {
+		const item = items.find((i) => i.name === name);
+		const data = { [oldKey]: true };
+		assert.ok(isChecked(data, item));
+		mark(data, item, false);
+		assert.deepEqual(data, { [oldKey]: false });
+	}
 });
 test('published and interim Stilltent saves round-trip without losing unrecognized keys', () => {
 	const item = items.find((i) => i.name === 'Double-sealed Stilltent');

@@ -55,6 +55,9 @@ try {
 	await page.goto(url, { waitUntil: 'networkidle' });
 	await count(0);
 	assert.equal(await saved(), null);
+	await page.waitForFunction(() =>
+		['.scene', '[data-group="Iron"] img'].every((s) => document.querySelector(s)?.naturalWidth),
+	);
 	const metrics = await page.evaluate(() => {
 		const resources = performance.getEntriesByType('resource');
 		return {
@@ -107,6 +110,19 @@ try {
 		() => document.querySelector('[data-group="Steel"] img')?.naturalWidth > 0,
 	);
 
+	await q('#search').fill('Blood and Ice');
+	assert.match(await q('.pager').textContent(), /of 135 schematics/);
+	await q('#search').fill('The Specialist');
+	await click('.open');
+	assert.equal(await q('#detail a.loc[href*="gamesomg.com"]').count(), 3);
+	await q('#detail .art img').evaluate((image) => image.decode());
+	await page.keyboard.press('Escape');
+	await q('#search').fill('Hannivar’s Insulated Stillsuit Mask');
+	assert.equal(await q('.entry').count(), 1);
+	await click('.open');
+	assert.match(await q('#detail').textContent(), /Xingow/);
+	await page.keyboard.press('Escape');
+	await q('#search').fill('');
 	const old = JSON.stringify({
 		"aren's boots": true,
 		'double-sealed_stilltent': true,
@@ -154,7 +170,7 @@ try {
 	const backup = await readFile(await (await pending).path(), 'utf8');
 	assert.equal(backup, await saved());
 	for (const [action, n] of [
-		['check-all', 346],
+		['check-all', Number(await q('#total').textContent())],
 		['uncheck-all', 0],
 	]) {
 		await click('[data-dialog=settings]');
@@ -195,7 +211,7 @@ try {
 	assert.equal(await q('.entry').count(), 6);
 	await click('.where button');
 	assert.ok((await q('#detail a.loc').count()) > 1);
-	assert.ok(await q('#detail a[href*="awakening.wiki"]').count());
+	assert.ok(await q('#detail a[href^="https://dune.gaming.tools/items/"]').count());
 	assert.equal(await q('#detail img:not([loading=lazy])').count(), 0);
 	await q('#detail .art img').evaluate((image) => image.decode());
 	await q('#detail .loc img').first().evaluate((image) => image.decode());

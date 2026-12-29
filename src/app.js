@@ -152,7 +152,7 @@ function renderGroup(section, group, list) {
 let groups = new Map();
 function renderItems(reset = true) {
 	if (reset) pages.clear();
-	const term = $('#search').value.trim().toLowerCase(),
+	const term = $('#search').value.trim().toLowerCase().replaceAll('’', "'"),
 		tier = $('#tier').value,
 		missing = $('#missing').checked;
 	const selected = Object.keys(filters.main).filter((k) => filters.main[k]);

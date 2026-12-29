@@ -31,3 +31,6 @@ Thumbs.db
 
 # Build dependencies
 node_modules/
+
+# Local catalog research, raw source snapshots and browser test downloads
+/.refresh/

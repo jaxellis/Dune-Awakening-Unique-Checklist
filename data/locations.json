@@ -6,6 +6,11 @@
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=461193"
         },
         {
+            "location": "Helius Gate",
+            "locationType": "Trading",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460531"
+        },
+        {
             "location": "Imperial Testing Station No. 142",
             "locationType": "Station",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460526"
@@ -36,6 +41,11 @@
             "location": "Imperial Testing Station No. 10",
             "locationType": "Station",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446877"
+        },
+        {
+            "location": "The Anvil",
+            "locationType": "Trading",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446888"
         }
     ],
     "Hagga Rift": [
@@ -55,6 +65,11 @@
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=479749"
         },
         {
+            "location": "Deserter Camp above Imperial Testing Station No. 29",
+            "locationType": "Camp",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=462183"
+        },
+        {
             "location": "Imperial Testing Station No. 23",
             "locationType": "Station",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460450"
@@ -63,6 +78,11 @@
             "location": "Imperial Testing Station No. 29",
             "locationType": "Station",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460454"
+        },
+        {
+            "location": "Riftwatch",
+            "locationType": "Trading",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460430"
         },
         {
             "location": "Stepstone Cavern",
@@ -90,7 +110,19 @@
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460440"
         }
     ],
+    "Hagga Basin": [
+        {
+            "location": "Fallen Shipwrecks",
+            "locationType": "Shipwreck",
+            "url": ""
+        }
+    ],
     "Hagga Basin South": [
+        {
+            "location": "Broken Stone Station",
+            "locationType": "Camp",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446845"
+        },
         {
             "location": "Crashed Ornithopter",
             "locationType": "Camp",
@@ -104,7 +136,7 @@
         {
             "location": "Eastern Safeway",
             "locationType": "Cave",
-            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=461551"
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=461369"
         },
         {
             "location": "Griffin's Reach Tradepost",
@@ -127,7 +159,7 @@
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446828"
         },
         {
-            "location": "The Wreck Of The Alcyon",
+            "location": "Wreck of the Alcyon",
             "locationType": "Shipwreck",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446834"
         }
@@ -142,6 +174,11 @@
             "location": "Eastern Jumble",
             "locationType": "Outpost",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460512"
+        },
+        {
+            "location": "Pinnacle Station",
+            "locationType": "Trading",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460522"
         },
         {
             "location": "Piter's Net",
@@ -164,6 +201,11 @@
             "location": "Khidr's Shadow",
             "locationType": "Outpost",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460494"
+        },
+        {
+            "location": "Slaver Camp west of Runaway Station",
+            "locationType": "Camp",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=462189"
         }
     ],
     "Jabal Eifrit Al-sharq": [
@@ -197,10 +239,20 @@
         {
             "location": "The Crossroads Tradepost",
             "locationType": "Trading",
-            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460573"
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460567"
         }
     ],
     "Sheol": [
+        {
+            "location": "Edge of Acheron",
+            "locationType": "Outpost",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460574"
+        },
+        {
+            "location": "Shaitan's Grotto",
+            "locationType": "Cave",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460657"
+        },
         {
             "location": "Wreck of the Delphis",
             "locationType": "Shipwreck",
@@ -210,6 +262,11 @@
             "location": "Wreck of the Euporia",
             "locationType": "Shipwreck",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=460580"
+        },
+        {
+            "location": "Wreck of the Ourea",
+            "locationType": "Shipwreck",
+            "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=462212"
         }
     ],
     "The O'odham": [
@@ -293,7 +350,7 @@
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446907"
         },
         {
-            "location": "Table of Gods",
+            "location": "Table of the Gods",
             "locationType": "Landmark",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=461579"
         },
@@ -303,7 +360,7 @@
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446903"
         },
         {
-            "location": "The Wreck of The Pallas",
+            "location": "The Wreck of the Pallas",
             "locationType": "Shipwreck",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=446920"
         },
@@ -311,6 +368,150 @@
             "location": "Wreck of the Mithra",
             "locationType": "Landmark",
             "url": "https://mapgenie.io/dune-awakening/maps/arrakis?locationIds=480062"
+        }
+    ],
+    "Polar Sink": [
+        {
+            "location": "Aurora Manse",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=36495d13"
+        },
+        {
+            "location": "Bergschrund Gate",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=b5cb613a"
+        },
+        {
+            "location": "Bewt Mansion",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=3fb7266b"
+        },
+        {
+            "location": "Bewt's Siphon",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=21c888ac"
+        },
+        {
+            "location": "Breakers Yard",
+            "locationType": "Trading",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=41c48fd1"
+        },
+        {
+            "location": "Cairn Manor",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=708d972f"
+        },
+        {
+            "location": "Cliff Manor",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=18d0e016"
+        },
+        {
+            "location": "Freeloader's Way",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=02e7c782"
+        },
+        {
+            "location": "Glasshouse Annex",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=1c0d4ee4"
+        },
+        {
+            "location": "Hannivar's Descent",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=fa5e229f"
+        },
+        {
+            "location": "Near The Pendulum",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=21a9ba41"
+        },
+        {
+            "location": "Polar-cap Factory (east)",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=44050c7c"
+        },
+        {
+            "location": "Polar-cap Factory (south)",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=7e705b61"
+        },
+        {
+            "location": "Polar-cap Factory (west)",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=b7fafafc"
+        },
+        {
+            "location": "Quietus Manor",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=018227bd"
+        },
+        {
+            "location": "Rondo's Quarry",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=4e563a88"
+        },
+        {
+            "location": "Sealed Crevice",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=67a41acd"
+        },
+        {
+            "location": "Shattered Way",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=86171099"
+        },
+        {
+            "location": "The Facility",
+            "locationType": "Facility",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_thefacility"
+        },
+        {
+            "location": "The Sook Garden",
+            "locationType": "Outpost",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=05fe220b"
+        },
+        {
+            "location": "Unmarked Cave",
+            "locationType": "Cave",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=19fc41ac"
+        },
+        {
+            "location": "Wreck of the Severny Krag",
+            "locationType": "Shipwreck",
+            "url": "https://gamesomg.com/dune-awakening-polar-sink-map/#pin=588c369f"
+        }
+    ],
+    "Overland": [
+        {
+            "location": "Imperial Testing Station No. 24",
+            "locationType": "Station",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_ecolab_024"
+        },
+        {
+            "location": "Imperial Testing Station No. 89",
+            "locationType": "Station",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_ecolab_089"
+        },
+        {
+            "location": "Imperial Testing Station No. 136",
+            "locationType": "Station",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_ecolab_136"
+        },
+        {
+            "location": "Imperial Testing Station No. 152",
+            "locationType": "Station",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_ecolab_152"
+        },
+        {
+            "location": "Imperial Testing Station No. 195",
+            "locationType": "Station",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_ecolab_195"
+        },
+        {
+            "location": "The Old Quarry",
+            "locationType": "Facility",
+            "url": "https://dune.gaming.tools/testing-stations/dungeon_thepit"
         }
     ]
 }

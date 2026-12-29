@@ -14,6 +14,13 @@ for (const [region, list] of Object.entries(locations)) {
 	}
 }
 
+const mapLinks = [
+	/^https:\/\/mapgenie\.io\/dune-awakening\/maps\/arrakis\?locationIds=\d+$/,
+	/^https:\/\/gamesomg\.com\/dune-awakening-polar-sink-map\/#pin=[a-f0-9]{8}$/,
+	/^https:\/\/dune\.gaming\.tools\/testing-stations\/dungeon_\w+$/,
+];
+const itemLink = /^https:\/\/(dune\.gaming\.tools\/items|cncgaming\.online\/games\/dune-awakening\/items)\/\w+$/;
+
 // Each source is stored once. Item-specific directions stay with the schematic.
 const sites = [],
 	siteIds = new Map();
@@ -26,7 +33,7 @@ function source(text) {
 	const found = known.get(name.toLowerCase());
 	const region = zone || found?.region || '';
 	const url = direct || found?.url || '';
-	if (url && !url.startsWith('https://mapgenie.io/')) throw Error(`Invalid pin for ${name}`);
+	if (url && !mapLinks.some((pattern) => pattern.test(url))) throw Error(`Invalid pin for ${name}`);
 	const key = JSON.stringify([name.toLowerCase(), region, url]);
 	if (!siteIds.has(key)) {
 		siteIds.set(key, sites.length);
@@ -40,9 +47,8 @@ const photos = new Map();
 const entries = [];
 for (const [tier, list] of Object.entries(schematics)) {
 	for (const item of list.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-		const { name, types, image, location, url } = item;
-		if (url && !/^https:\/\/(awakening\.wiki|dune\.gaming\.tools)\//.test(url))
-			throw Error(`Invalid link for ${name}`);
+		const { name, types, image, location, url, addedIn } = item;
+		if (!itemLink.test(url)) throw Error(`Invalid link for ${name}`);
 		if (image) {
 			if (!/^[a-f0-9]{64}\.png$/.test(image)) throw Error(`Invalid image for ${name}`);
 			photos.set(image, image.slice(0, 16));
@@ -55,6 +61,7 @@ for (const [tier, list] of Object.entries(schematics)) {
 			photos.get(image) || '',
 			url,
 			location.flatMap(source),
+			...(addedIn ? [addedIn] : []),
 		]);
 	}
 }

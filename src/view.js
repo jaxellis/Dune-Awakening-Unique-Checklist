@@ -10,7 +10,7 @@ export const esc = (s) =>
 export function mapLink(site, content, cls = '') {
 	const label = esc(site.name);
 	return site.url
-		? `<a class="${cls}" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer" title="Open ${label} on MapGenie" aria-label="Open ${label} on MapGenie in a new tab">${content}</a>`
+		? `<a class="${cls}" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer" title="View ${label} on map" aria-label="Open map for ${label} in a new tab">${content}</a>`
 		: `<span class="${cls}">${content}</span>`;
 }
 
@@ -45,7 +45,7 @@ export function detail(item, done) {
 			const icon = site.icon
 				? `<img src="images/${esc(site.icon)}" alt="${esc(site.kind)}" width="20" height="20" loading="lazy" decoding="async">`
 				: ic('pin');
-			const label = `<span>${esc(site.name)} ${esc(note)}${site.region ? `<br><small>${esc(site.region)}</small>` : ''}</span>`;
+			const label = `<span><b>${esc(site.name)}</b>${note ? ' · ' + esc(note) : ''}${site.region ? `<br><small>${esc(site.region)}</small>` : ''}</span>`;
 			return mapLink(
 				site,
 				icon + label + (site.url ? ' <span class="end">' + ic('external') + '</span>' : ''),
@@ -54,10 +54,10 @@ export function detail(item, done) {
 		})
 		.join('');
 	const link = item.url
-		? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${new URL(item.url).hostname === 'awakening.wiki' ? 'Awakening Wiki' : 'Dune Gaming Tools'} ${ic('external', 15)}</a>`
+		? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${new URL(item.url).hostname === 'cncgaming.online' ? 'CNC Gaming' : 'Dune Gaming Tools'} ${ic('external', 15)}</a>`
 		: '';
 	return `<div class="top"><span class="mini">${[item.tier, item.type, item.sub].filter(Boolean).map(esc).join(' · ')}</span><button data-close aria-label="Close">${ic('close', 20)}</button></div>
- ${art(item, false)}<h2 id="item-name">${esc(item.name)}</h2>${link}
+ ${art(item, false)}<h2 id="item-name">${esc(item.name)}</h2>${item.addedIn ? esc(item.addedIn) + ' · ' : ''}${link}
  <h3 class="mini">Sources</h3>${locations || '<div class="loc">Location unknown</div>'}${check(item, done, true)}`;
 }
 

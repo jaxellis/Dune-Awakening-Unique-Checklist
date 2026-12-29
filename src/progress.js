@@ -7,11 +7,19 @@ export const keys = {
 	collapsed: 'dune-awakening-checklist-collapsed-v1',
 };
 
+// Keep the keys written by pre-Blood and Ice versions after name corrections.
+const originalKeys = new Map([
+	['bene gesserit light armor set', 'bene gesserit armor set'],
+	['swordmaster light armor set', 'swordmaster heavy armor set'],
+	['young sparky mk5', 'young sparky'],
+]);
+
 export function saveKeys(tier, name) {
 	const key = name.trim().toLowerCase();
 	if (key === 'double-sealed stilltent') return ['double-sealed_stilltent', key];
 	if (key === 'wayfinder helm') return [tier.toLowerCase() + ':' + key, key];
-	return [key];
+	if (key.startsWith('saturnine stillsuit ')) return [key.replace('saturnine', 'saturine')];
+	return [originalKeys.get(key) ?? key];
 }
 
 export function isChecked(data, item) {
