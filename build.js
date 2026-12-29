@@ -42,7 +42,7 @@ function source(text) {
 	return [[siteIds.get(key), note]];
 }
 
-// Cacheable, independent images allow the browser to skip unseen tiers and pages.
+// Cacheable, independent images allow the browser to skip offscreen cards.
 const photos = new Map();
 const entries = [];
 for (const [tier, list] of Object.entries(schematics)) {

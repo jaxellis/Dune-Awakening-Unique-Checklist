@@ -61,12 +61,6 @@ export function detail(item, done) {
  <h3 class="mini">Sources</h3>${locations || '<div class="loc">Location unknown</div>'}${check(item, done, true)}`;
 }
 
-export function pager(page, total, limit, group) {
-	const pages = Math.ceil(total / limit);
-	return `<div class="pager"><span aria-live="polite">${page * limit + 1}–${Math.min(total, (page + 1) * limit)} of ${total} schematics</span>
- ${pages > 1 ? `<div><button aria-label="Previous ${group} page" data-page="${page - 1}" ${page ? '' : 'disabled'}>${ic('prev')}</button>${page + 1} / ${pages}<button aria-label="Next ${group} page" data-page="${page + 1}" ${page + 1 >= pages ? 'disabled' : ''}>${ic('next')}</button></div>` : ''}</div>`;
-}
-
 export function siteRow(site) {
 	return `<div class="loc-row">
  <button data-site="${site.id}">${esc(site.name)}<small>${site.id === -1 ? '' : esc(site.region)}<span></span></small></button>

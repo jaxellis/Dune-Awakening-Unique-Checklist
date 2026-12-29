@@ -56,7 +56,7 @@ try {
 	await count(0);
 	assert.equal(await saved(), null);
 	await page.waitForFunction(() =>
-		['.scene', '[data-group="Iron"] img'].every((s) => document.querySelector(s)?.naturalWidth),
+		['.scene', '.entry img'].every((s) => document.querySelector(s)?.naturalWidth),
 	);
 	const metrics = await page.evaluate(() => {
 		const resources = performance.getEntriesByType('resource');
@@ -70,14 +70,15 @@ try {
 		};
 	});
 	console.log('Cold local load at 1280 x 900', metrics);
-	assert.ok(metrics.cards <= 36 && metrics.requests <= 16 && metrics.bytes < 300000);
+	const total = Number(await q('#total').textContent());
+	assert.equal(metrics.cards, total);
+	assert.equal(await q('[data-page], .pager').count(), 0);
+	assert.ok(metrics.requests <= 16 && metrics.bytes < 300000);
 	assert.equal(await q('link[rel=preload][as=image]').count(), 0);
 	assert.equal(await q('img:not([loading=lazy])').count(), 0);
 	assert.ok(await q('.scene').evaluate((image) => image.naturalWidth > 0));
-	// The first row of Iron is near the viewport. Its second row should still be waiting.
-	const iron = q('[data-group="Iron"] img');
-	assert.ok(await iron.first().evaluate((image) => image.naturalWidth > 0));
-	const deferred = iron.last();
+	// Even the last card is mounted, but its thumbnail should wait until we scroll.
+	const deferred = q('.entry img').last();
 	assert.ok(
 		await deferred.evaluate((image) => {
 			const url = new URL(image.dataset.src, document.baseURI);
@@ -102,16 +103,52 @@ try {
 	await click('#undo');
 	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 	await checkSidebar();
-	await deferred.scrollIntoViewIfNeeded();
 	await page.waitForFunction((image) => image.naturalWidth > 0, await deferred.elementHandle());
+	await q('.entry .open').last().click();
+	assert.equal(await q('#item-name').textContent(), await q('.entry .name').last().textContent());
+	await page.keyboard.press('Escape');
 	await page.evaluate(() => window.scrollTo(0, 0));
 	await q('[data-group="Steel"] .entry').first().scrollIntoViewIfNeeded();
 	await page.waitForFunction(
 		() => document.querySelector('[data-group="Steel"] img')?.naturalWidth > 0,
 	);
 
+	// Resizing should reflow the same cards, including on phones and ultrawide displays.
+	const firstCard = await q('.entry').first().elementHandle();
+	const plastanium = await q('[data-group="Plastanium"] .entry').count();
+	assert.ok(plastanium > 30);
+	for (const [width, height, minColumns] of [
+		[390, 844, 2],
+		[1440, 900, 4],
+		[1920, 1080, 5],
+		[2560, 1440, 7],
+		[3440, 1440, 9],
+		[3840, 2160, 10],
+	]) {
+		await page.setViewportSize({ width, height });
+		const layout = await page.evaluate(() => {
+			const grid = document.querySelector('.results');
+			return {
+				columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+				right: grid.getBoundingClientRect().right,
+				overflow: document.documentElement.scrollWidth > innerWidth,
+				cards: document.querySelectorAll('.entry').length,
+			};
+		});
+		assert.ok(layout.columns >= minColumns, 'too few columns at ' + width);
+		assert.ok(width - layout.right <= 64 && !layout.overflow, 'grid width at ' + width);
+		assert.equal(layout.cards, total);
+		await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+		assert.ok(
+			await deferred.evaluate((image) => image.closest('.entry').getBoundingClientRect().bottom <= innerHeight),
+		);
+	}
+	assert.ok(await firstCard.evaluate((card) => card.isConnected));
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.evaluate(() => window.scrollTo(0, 0));
 	await q('#search').fill('Blood and Ice');
-	assert.match(await q('.pager').textContent(), /of 135 schematics/);
+	assert.equal(await q('.entry').count(), 135);
+	assert.equal(await q('#matches').textContent(), '135 matches');
 	await q('#search').fill('The Specialist');
 	await click('.open');
 	assert.equal(await q('#detail a.loc[href*="gamesomg.com"]').count(), 3);
@@ -123,6 +160,15 @@ try {
 	assert.match(await q('#detail').textContent(), /Xingow/);
 	await page.keyboard.press('Escape');
 	await q('#search').fill('');
+	assert.equal(await q('.entry').count(), total);
+	assert.ok(await firstCard.evaluate((card) => card === document.querySelector('.entry')));
+	await q('#tier').selectOption('Plastanium');
+	assert.equal(await q('.entry').count(), plastanium);
+	await click('#missing');
+	await click('.check');
+	assert.equal(await q('.entry').count(), plastanium - 1);
+	await click('#undo');
+	assert.equal(await q('.entry').count(), plastanium);
 	const old = JSON.stringify({
 		"aren's boots": true,
 		'double-sealed_stilltent': true,
@@ -208,7 +254,7 @@ try {
 	await q('#location-search').fill('stepstone');
 	await click('nav button:not([data-site="-1"]):visible');
 	assert.match(await q('.info a').getAttribute('href'), /locationIds=461292$/);
-	assert.equal(await q('.entry').count(), 6);
+	assert.equal(await q('.entry').count(), 7);
 	await click('.where button');
 	assert.ok((await q('#detail a.loc').count()) > 1);
 	assert.ok(await q('#detail a[href^="https://dune.gaming.tools/items/"]').count());
@@ -218,7 +264,6 @@ try {
 	await click('#detail .check');
 	await count(4);
 	await page.keyboard.press('Escape');
-	await click('[data-page="1"]');
 	await q('#tier').selectOption('Steel');
 	assert.ok((await q('.entry').count()) > 0);
 	await click('#missing');

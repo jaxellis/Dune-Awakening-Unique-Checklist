@@ -8,7 +8,6 @@ const icons = {
 	undo: 'M3 10h11a6 6 0 0 1 0 12h-4M8 5l-5 5 5 5',
 	redo: 'M21 10H10a6 6 0 0 0 0 12h4M16 5l5 5-5 5',
 	next: 'm9 6 6 6-6 6',
-	prev: 'm15 6-6 6 6 6',
 	down: 'm6 9 6 6 6-6',
 	close: 'm6 6 12 12M6 18 18 6',
 	check: 'm5 12 5 5L20 6',

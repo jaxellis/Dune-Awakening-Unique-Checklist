@@ -2,7 +2,7 @@ import { ic } from './icons.js';
 import { loadCatalog } from './catalog.js';
 import { keys, isChecked, mark, parseProgress, matchesType } from './progress.js';
 import { saves, preference, remember, update, refresh, download } from './storage.js';
-import { esc, mapLink, card, detail, pager, siteRow, options } from './view.js';
+import { esc, mapLink, card, detail, siteRow, options } from './view.js';
 
 const $ = (s) => document.querySelector(s);
 const { items, tiers, types, sites, all } = loadCatalog(JSON.parse($('#catalog').textContent));
@@ -14,8 +14,6 @@ const preferences = preference(keys.settings, {});
 const stored = preference(keys.filters, {});
 const filters = { main: { ...stored.main }, sub: { ...stored.sub } };
 const collapsed = new Set(preference(keys.collapsed, []));
-const narrow = matchMedia('(max-width:570px)');
-const pages = new Map();
 const checked = (item) => isChecked(saves.data, item);
 const count = (list) => list.reduce((total, item) => total + Number(checked(item)), 0);
 let active = all,
@@ -112,91 +110,106 @@ const ahead =
 	new IntersectionObserver(
 		(entries) => {
 			for (const { target, isIntersecting } of entries) {
-				if (!isIntersecting) continue;
+				if (!isIntersecting || !target.isConnected || !target.dataset.src) continue;
 				ahead.unobserve(target);
-				if (!target.isConnected || !target.dataset.src) continue;
 				target.src = target.dataset.src;
 				target.removeAttribute('data-src');
 			}
 		},
-		{ rootMargin: '220px' },
+		{ rootMargin: '180px 0px' },
 	);
 
-function renderGroup(section, group, list) {
-	if (ahead) {
-		for (const image of section.querySelectorAll('img[data-src]')) ahead.unobserve(image);
+const collection = $('#collection');
+let groups;
+// Cards show the active farming site. Build them once per site, then reuse
+// their DOM and decoded images as search, filters and progress change.
+function buildCollection() {
+	if (ahead) ahead.disconnect();
+	collection.replaceChildren();
+	const lists = active === all ? tiers : [['', active.items]];
+	groups = [];
+	for (const [group, list] of lists) {
+		const section = document.createElement('section');
+		section.dataset.group = group;
+		const heading = group
+			? `<button class="tier-heading" data-collapse="${group}" aria-expanded="${!collapsed.has(group)}">
+ ${ic('down')} ${group}
+ <small><span data-count="${group}">${count(list)}</span> / ${list.length}</small></button>`
+			: '';
+		section.innerHTML =
+			heading +
+			`<div class="results">${list
+				.map((item) => card(item, active, checked(item), !!ahead))
+				.join('')}</div>`;
+		const grid = section.querySelector('.results');
+		const rows = Array.from(grid.children, (node, i) => ({
+			node,
+			item: list[i],
+			check: node.querySelector('.check'),
+		}));
+		groups.push({ group, section, grid, rows });
+		collection.append(section);
 	}
-	const limit = narrow.matches ? 4 : 6;
-	const page = Math.min(pages.get(group) || 0, Math.ceil(list.length / limit) - 1);
-	pages.set(group, page);
-	section.dataset.group = group;
-	const closed = group && collapsed.has(group);
-	const heading = group
-		? `<button class="tier-heading" data-collapse="${group}" aria-expanded="${!closed}">
- ${ic(closed ? 'next' : 'down')} ${group}
- <small><span data-count="${group}">${count(tiers.get(group))}</span> / ${tiers.get(group).length}</small></button>`
-		: '';
-	section.innerHTML =
-		heading +
-		(closed
-			? ''
-			: `<div class="results">${list
-					.slice(page * limit, (page + 1) * limit)
-					.map((item) => card(item, active, checked(item), !!ahead))
-					.join('')}</div>${pager(page, list.length, limit, group || 'results')}`);
 	if (ahead) {
-		for (const image of section.querySelectorAll('img[data-src]')) ahead.observe(image);
+		for (const image of collection.querySelectorAll('img[data-src]')) ahead.observe(image);
 	}
+	collection.insertAdjacentHTML(
+		'beforeend',
+		'<div class="empty" hidden>No matching schematics<button id="reset">Clear filters</button></div>',
+	);
+	renderItems();
 }
 
-let groups = new Map();
-function renderItems(reset = true) {
-	if (reset) pages.clear();
+function renderItems() {
 	const term = $('#search').value.trim().toLowerCase().replaceAll('’', "'"),
 		tier = $('#tier').value,
 		missing = $('#missing').checked;
 	const selected = Object.keys(filters.main).filter((k) => filters.main[k]);
 	$('#type span').textContent =
 		selected.length > 1 ? selected.length + ' types' : selected[0] || 'All types';
-	const grouped = active === all && !tier;
-	groups = new Map();
-	for (const item of active.items) {
-		if (
-			(tier && item.tier !== tier) ||
-			(missing && checked(item)) ||
-			!item.search.includes(term) ||
-			!matchesType(item, filters)
-		)
-			continue;
-		const key = grouped ? item.tier : '';
-		if (!groups.has(key)) groups.set(key, []);
-		groups.get(key).push(item);
+	let matches = 0;
+	for (const { group, section, grid, rows } of groups) {
+		if (group) {
+			section.firstElementChild.hidden = !!tier;
+			grid.hidden = !tier && collapsed.has(group);
+		}
+		let next = grid.firstElementChild;
+		for (const { node, item } of rows) {
+			const show =
+				(!tier || item.tier === tier) &&
+				(!missing || !checked(item)) &&
+				item.search.includes(term) &&
+				matchesType(item, filters);
+			if (show) matches++;
+			// Walk in catalog order so unchanged cards stay in place.
+			if (node === next) next = node.nextElementSibling;
+			if (show === !!node.parentNode) continue;
+			if (show) grid.insertBefore(node, next);
+			else node.remove();
+		}
+		section.hidden = !grid.childElementCount;
 	}
-	const collection = $('#collection');
-	const fragment = document.createDocumentFragment();
-	if (ahead) ahead.disconnect();
-	for (const [group, list] of groups) {
-		const section = document.createElement('section');
-		renderGroup(section, group, list);
-		fragment.append(section);
-	}
-	collection.replaceChildren(fragment);
-	if (!groups.size)
-		collection.innerHTML =
-			'<div class="empty">No matching schematics<button id="reset">Clear filters</button></div>';
+	collection.querySelector('.empty').hidden = !!matches;
+	$('#matches').textContent =
+		matches && matches < active.items.length ? matches + (matches === 1 ? ' match' : ' matches') : '';
 }
 
 function updateProgress() {
 	totals();
 	renderSites();
-	if ($('#missing').checked) renderItems(false);
-	// Leave the grid and its decoded images mounted for ordinary check-offs.
-	for (const button of document.querySelectorAll('[data-check]')) {
-		const value = checked(items[button.dataset.check]);
-		if (button.getAttribute('aria-pressed') !== String(value))
-			button.setAttribute('aria-pressed', value);
-		if (button.closest('dialog')) $('#label').textContent = value ? 'Collected' : 'Mark collected';
+	for (const { rows } of groups) {
+		for (const { item, check } of rows) {
+			const value = String(checked(item));
+			if (check.getAttribute('aria-pressed') !== value) check.setAttribute('aria-pressed', value);
+		}
 	}
+	const button = $('#detail [data-check]');
+	if (button) {
+		const value = checked(items[button.dataset.check]);
+		button.setAttribute('aria-pressed', value);
+		$('#label').textContent = value ? 'Collected' : 'Mark collected';
+	}
+	if ($('#missing').checked) renderItems();
 }
 
 function change(action, message) {
@@ -283,7 +296,6 @@ $('#location-search').oninput = () => {
 	const selected = !$('#location-search').value && $('#site-list .current:not([hidden])');
 	$('nav').scrollTop = selected ? selected.offsetTop - siteList.firstElementChild.offsetHeight : 0;
 };
-narrow.addEventListener('change', () => renderItems());
 
 const sidebar = $('#sidebar'),
 	drawer = $('#mobile-sites');
@@ -330,28 +342,26 @@ document.addEventListener('click', (event) => {
 	}
 	if ('site' in a) {
 		drawer.close();
-		active = sites[a.site] || all;
+		const site = sites[a.site] || all;
 		$('#search').value = '';
-		renderHero();
-		totals();
-		renderItems();
-		renderSites();
+		if (active === site) renderItems();
+		else {
+			active = site;
+			renderHero();
+			buildCollection();
+			totals();
+			renderSites();
+		}
 		window.scrollTo(0, 0);
 		return;
 	}
-	if ('page' in a || 'collapse' in a) {
-		const section = button.closest('section'),
-			group = section.dataset.group;
-		const before = section.getBoundingClientRect().top;
-		if ('collapse' in a) {
-			if (collapsed.has(group)) collapsed.delete(group);
-			else collapsed.add(group);
-			remember(keys.collapsed, [...collapsed]);
-		} else pages.set(group, Number(a.page));
-		renderGroup(section, group, groups.get(group));
-		if (before < 0) section.scrollIntoView();
-		if ('collapse' in a) section.querySelector('button').focus({ preventScroll: true });
-		else if (event.detail === 0) section.querySelector('.open')?.focus({ preventScroll: true });
+	if ('collapse' in a) {
+		const group = a.collapse;
+		if (collapsed.has(group)) collapsed.delete(group);
+		else collapsed.add(group);
+		remember(keys.collapsed, [...collapsed]);
+		button.setAttribute('aria-expanded', !collapsed.has(group));
+		button.nextElementSibling.hidden = collapsed.has(group);
 		return;
 	}
 	switch (button.id) {
@@ -419,6 +429,6 @@ window.addEventListener('storage', (e) => {
 	}
 });
 renderHero();
-renderItems();
+buildCollection();
 totals();
 renderSites();

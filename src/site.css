@@ -7,9 +7,10 @@ body {
 	--tile: #221d19;
 	--hover: #302820;
 	--faint: #997656;
-	--pad: 2.65%;
+	--pad: min(2.65%, 48px);
+	--gutter: min(3.4%, 48px);
 	--radius: 4px;
-	--side: 22%;
+	--side: clamp(188px, 22%, 320px);
 	--bar-height: 61px;
 	--zoom: 1.15;
 	margin: 0;
@@ -66,8 +67,6 @@ svg {
 	font-weight: 400;
 }
 .surface {
-	max-width: 1360px;
-	margin: auto;
 	min-height: 100vh;
 	display: flex;
 	flex-direction: column;
@@ -122,7 +121,7 @@ svg {
 	justify-content: center;
 	flex-direction: column;
 	align-items: start;
-	padding: 18px 3.4%;
+	padding: 18px var(--gutter);
 	min-height: 151px;
 	gap: 10px;
 	border-bottom: 1px solid var(--line);
@@ -182,6 +181,7 @@ h1 {
 }
 .filterline {
 	display: flex;
+	max-width: 1100px;
 	align-items: center;
 	gap: 10px;
 	padding-block: 18px;
@@ -324,25 +324,6 @@ option {
 	max-height: var(--size, 40px);
 	transform: scale(var(--zoom, 1));
 }
-.pager {
-	margin-top: auto;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	color: var(--muted);
-	font-size: 12px;
-	min-height: 52px;
-	gap: 4px;
-}
-.pager div {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-}
-.pager button {
-	width: 32px;
-	height: 32px;
-}
 .split {
 	flex: 1;
 	display: grid;
@@ -456,7 +437,7 @@ button.mobile {
 	font-size: 13px;
 }
 .split {
-	grid-template-columns: max(188px, var(--side)) minmax(0, 1fr);
+	grid-template-columns: var(--side) minmax(0, 1fr);
 }
 aside {
 	background: #1b1714;
@@ -591,7 +572,7 @@ a:hover {
 	color: var(--accent);
 }
 .body {
-	padding: 0 3.4%;
+	padding: 0 var(--gutter);
 	flex: 1;
 	display: flex;
 	flex-direction: column;
@@ -606,6 +587,7 @@ a:hover {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 16px;
+	margin-bottom: 24px;
 }
 .entry {
 	border: 1px solid var(--line);
@@ -627,6 +609,8 @@ a:hover {
 	flex: 1;
 }
 .plate {
+	/* Skip offscreen art without estimating the height of wrapping text. */
+	content-visibility: auto;
 	overflow: hidden;
 	position: relative;
 	display: grid;
@@ -846,8 +830,7 @@ a:hover {
 	.hero .info a {
 		min-height: 38px;
 	}
-	.where button,
-	.pager button {
+	.where button {
 		min-width: 40px;
 		min-height: 44px;
 	}
@@ -1062,6 +1045,9 @@ a:hover {
 .tier-heading svg {
 	color: var(--accent);
 }
+.tier-heading[aria-expanded='false'] svg {
+	transform: rotate(-90deg);
+}
 .tier-heading small {
 	margin-left: auto;
 	font:
@@ -1071,6 +1057,11 @@ a:hover {
 }
 .tier-heading small span {
 	color: var(--accent);
+}
+#matches:not(:empty) {
+	color: var(--muted);
+	font-size: 13px;
+	margin-bottom: 12px;
 }
 #collection {
 	padding-bottom: 12px;
@@ -1204,12 +1195,15 @@ html:has(dialog[open]) {
 	color: var(--accent);
 }
 @media (min-width: 1150px) {
+	.results {
+		grid-template-columns: repeat(auto-fill, minmax(246px, 1fr));
+	}
 	.plate {
 		height: 152px;
 		--size: 112px;
 	}
 	.hero {
-		min-height: 175px;
+		min-height: clamp(175px, 10vw, 250px);
 	}
 	.entry .mini {
 		font-size: 11px;
@@ -1316,8 +1310,7 @@ html:has(dialog[open]) {
 	.open:hover .art {
 		transform: translateY(-2px);
 	}
-	dialog[open],
-	.results {
+	dialog[open] {
 		animation: appear 120ms ease-out;
 	}
 	#toast {
