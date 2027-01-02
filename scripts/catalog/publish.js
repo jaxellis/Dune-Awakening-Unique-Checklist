@@ -60,7 +60,12 @@ export async function stageCatalog(stage, cache, candidate, offline) {
 
 	for (const [name, value] of Object.entries({ locations, schematics }))
 		await writeFile(join(stage, 'data', name + '.json'), JSON.stringify(value, null, 4) + '\n');
-	await copyFile('data/location_icons.json', join(stage, 'data/location_icons.json'));
+	const icons = await readFile('data/location_icons.json');
+	await writeFile(join(stage, 'data/location_icons.json'), icons);
+	for (const { image } of JSON.parse(icons)) {
+		if (!/^[a-f0-9]{64}\.png$/.test(image)) throw Error('Invalid map icon');
+		await copyFile(join('images', image), join(stage, 'images', image));
+	}
 	await copyFile('index.template.html', join(stage, 'index.template.html'));
 	await cp('src', join(stage, 'src'), { recursive: true });
 	await promisify(execFile)(process.execPath, [join(process.cwd(), 'build.js')], { cwd: stage });
@@ -89,6 +94,7 @@ export async function stageCatalog(stage, cache, candidate, offline) {
 // Each rename is local to the same filesystem. Write the page last and roll
 // back replaced files if a later rename fails. Unreferenced assets are left alone.
 export async function publish(stage, changed, root = process.cwd()) {
+	if (new Set(changed).size !== changed.length) throw Error('Duplicate publication path');
 	const applied = [];
 	try {
 		const files = changed.filter((name) => name !== 'index.html');
@@ -105,10 +111,16 @@ export async function publish(stage, changed, root = process.cwd()) {
 			applied.push({ dest, backup });
 		}
 	} catch (err) {
+		const failures = [];
 		for (const { dest, backup } of applied.reverse()) {
-			if (backup) await rename(backup, dest);
-			else await unlink(dest);
+			try {
+				if (backup) await rename(backup, dest);
+				else await unlink(dest);
+			} catch (rollback) {
+				failures.push(rollback);
+			}
 		}
+		if (failures.length) throw new AggregateError([err, ...failures], 'Incomplete rollback. Check ' + stage);
 		throw err;
 	}
 }

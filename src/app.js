@@ -1,6 +1,6 @@
 import { ic } from './icons.js';
 import { loadCatalog } from './catalog.js';
-import { keys, isChecked, mark, parseProgress, matchesType } from './progress.js';
+import { keys, isChecked, mark, parseProgress, matchesType, restoreFilters } from './progress.js';
 import { saves, preference, remember, update, refresh, download } from './storage.js';
 import { esc, mapLink, card, detail, siteRow, options } from './view.js';
 
@@ -11,15 +11,14 @@ for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = ic(el.
 for (const tier of tiers.keys()) $('#tier').add(new Option(tier, tier));
 
 const preferences = preference(keys.settings, {});
-const stored = preference(keys.filters, {});
-const filters = { main: { ...stored.main }, sub: { ...stored.sub } };
-const collapsed = new Set(preference(keys.collapsed, []));
+const filters = restoreFilters(types, preference(keys.filters, {}));
+const collapsed = new Set(preference(keys.collapsed, []).filter((tier) => tiers.has(tier)));
 const checked = (item) => isChecked(saves.data, item);
 const count = (list) => list.reduce((total, item) => total + Number(checked(item)), 0);
 let active = all,
 	ranked = false,
 	timer;
-$('#missing').checked = !!preferences.hideChecked;
+$('#missing').checked = preferences.hideChecked === true;
 $('#total').textContent = items.length;
 $('#options').innerHTML = options(types, filters);
 
@@ -44,7 +43,7 @@ function renderHero() {
 
 function totals() {
 	const n = count(items),
-		p = Math.round((n / items.length) * 100);
+		p = n === items.length ? 100 : Math.min(99, Math.round((n / items.length) * 100));
 	$('#count').textContent = n;
 	$('#percentage').textContent = p + '%';
 	$('.track i').style.transform = `scaleX(${n / items.length})`;
@@ -72,12 +71,12 @@ const siteRows = [...siteList.children].map((row) => {
 		button,
 		site,
 		badge: row.querySelector('small span'),
-		search: (site.name + ' ' + site.region).toLowerCase(),
+		search: (site.name + ' ' + site.region).toLowerCase().replaceAll('’', "'"),
 		left: 0,
 	};
 });
 function renderSites() {
-	const q = $('#location-search').value.trim().toLowerCase();
+	const q = $('#location-search').value.trim().toLowerCase().replaceAll('’', "'");
 	let visible = 0;
 	for (const entry of siteRows) {
 		const { row, button, site, badge, search } = entry;
@@ -132,9 +131,9 @@ function buildCollection() {
 		const section = document.createElement('section');
 		section.dataset.group = group;
 		const heading = group
-			? `<button class="tier-heading" data-collapse="${group}" aria-expanded="${!collapsed.has(group)}">
- ${ic('down')} ${group}
- <small><span data-count="${group}">${count(list)}</span> / ${list.length}</small></button>`
+			? `<button class="tier-heading" data-collapse="${esc(group)}" aria-expanded="${!collapsed.has(group)}">
+ ${ic('down')} ${esc(group)}
+ <small><span data-count="${esc(group)}">${count(list)}</span> / ${list.length}</small></button>`
 			: '';
 		section.innerHTML =
 			heading +
@@ -212,17 +211,30 @@ function updateProgress() {
 	if ($('#missing').checked) renderItems();
 }
 
-function change(action, message) {
-	const conflict = update(action);
-	updateProgress();
-	notify(conflict || message);
-}
-function commit(data, message) {
-	change((h) => h.commit(data), message);
+let pending;
+async function change(action, message) {
+	collection.setAttribute('aria-busy', 'true');
+	const operation = update(action);
+	pending = operation;
+	try {
+		const conflict = await operation;
+		updateProgress();
+		notify(conflict || message);
+	} finally {
+		if (pending === operation) {
+			pending = undefined;
+			collection.removeAttribute('aria-busy');
+		}
+	}
 }
 function historyAction(redo) {
-	if (redo ? saves.canRedo : saves.canUndo)
-		change((h) => (redo ? h.redo() : h.undo()), redo ? 'Change redone' : 'Change undone');
+	if (pending || (redo ? saves.canRedo : saves.canUndo))
+		change((h) => {
+			if (!(redo ? h.canRedo : h.canUndo)) return false;
+			if (redo) h.redo();
+			else h.undo();
+			notify(redo ? 'Change redone' : 'Change undone');
+		});
 }
 function bulk(action) {
 	const reset = action === 'clear',
@@ -233,10 +245,12 @@ function bulk(action) {
 			? 'Check all schematics'
 			: 'Uncheck all schematics';
 	if (!confirm(label + '? This includes items hidden by filters.')) return;
-	const next = { ...saves.data };
-	if (!reset) for (const item of items) mark(next, item, value);
 	$('#settings').close();
-	commit(reset ? {} : next, 'Progress updated. You can undo this change.');
+	change((h) => {
+		const next = reset ? {} : { ...h.data };
+		if (!reset) for (const item of items) mark(next, item, value);
+		h.commit(next);
+	}, 'Progress updated. You can undo this change.');
 }
 
 $('#file').onchange = async (e) => {
@@ -254,7 +268,7 @@ $('#file').onchange = async (e) => {
 		if (!confirm(`Replace your progress with ${total} collected schematics from this file?`))
 			return;
 		$('#settings').close();
-		commit(data, 'Progress imported');
+		change((h) => h.commit(data), 'Progress imported');
 	} catch {
 		alert(
 			'Could not read this progress file. Choose a checklist JSON export. Your current progress is unchanged.',
@@ -263,8 +277,7 @@ $('#file').onchange = async (e) => {
 };
 
 function resetTypes() {
-	filters.main = {};
-	filters.sub = {};
+	Object.assign(filters, restoreFilters(types, {}));
 	$('#options').innerHTML = options(types, filters);
 	remember(keys.filters, filters);
 }
@@ -305,7 +318,7 @@ matchMedia('(min-width:720px)').addEventListener('change', (e) => {
 });
 $('#detail').onclose = () => $('#detail').replaceChildren();
 
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
 	if (event.target.matches('dialog')) {
 		const { left, right, top, bottom } = event.target.getBoundingClientRect();
 		if (
@@ -331,14 +344,15 @@ document.addEventListener('click', (event) => {
 		return $('#detail').showModal();
 	}
 	if ('check' in a) {
-		const item = items[a.check],
-			next = { ...saves.data },
-			value = !checked(item);
-		mark(next, item, value);
-		return commit(
-			next,
-			button.closest('dialog') ? '' : (value ? 'Collected ' : 'Unmarked ') + item.name,
-		);
+		const item = items[a.check];
+		const inDialog = button.closest('dialog');
+		return change((h) => {
+			const next = { ...h.data };
+			const value = !isChecked(next, item);
+			mark(next, item, value);
+			h.commit(next);
+			if (!inDialog) notify((value ? 'Collected ' : 'Unmarked ') + item.name);
+		});
 	}
 	if ('site' in a) {
 		drawer.close();
@@ -375,6 +389,7 @@ document.addEventListener('click', (event) => {
 			bulk(button.id);
 			break;
 		case 'export':
+			if (pending) await pending;
 			download();
 			$('#settings').close();
 			notify('Progress exported');

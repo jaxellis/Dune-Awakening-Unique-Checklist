@@ -43,7 +43,11 @@ export function parseSchematics(html) {
 		if (!details.includes('"kindLine":"Schematics"')) continue;
 		const tier = Number(details.match(/Tier (\d+)/)?.[1]);
 		const id = key.toLowerCase().replace(/_schematic$/, '');
-		rows.set(id, { key, name: name.replace(/ Schematic$/, '').trim(), tier, icon, quest: details.includes('Quest reward') });
+		const record = { key, name: name.replace(/ Schematic$/, '').trim(), tier, icon, quest: details.includes('Quest reward') };
+		// The page repeats identical records in its preview and full table.
+		if (rows.has(id) && JSON.stringify(rows.get(id)) !== JSON.stringify(record))
+			throw Error('Conflicting CNC records for ' + id);
+		rows.set(id, record);
 	}
 	if (!rows.size) throw Error('CNC Gaming schematic records missing. Check page format.');
 	return rows;

@@ -19,6 +19,7 @@ function contributionTiers(html) {
 	const match = data.match(/"tiers":(\[\{"tier":0.*?\}\]\}\])/s);
 	if (!match) throw Error('Missing Landsraad reward tiers');
 	const tiers = JSON.parse(match[1]);
+	if (new Set(tiers.map((row) => row.tier)).size !== tiers.length) throw Error('Duplicate Landsraad tier');
 	return [2, 4].map((tier) => {
 		const row = tiers.find((entry) => entry.tier === tier - 1);
 		if (![row?.threshold, row?.thresholdSolo].every((n) => Number.isSafeInteger(n) && n > 0))

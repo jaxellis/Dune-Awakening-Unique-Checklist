@@ -44,7 +44,11 @@ try {
 	page.on('dialog', (dialog) => dialog.accept());
 	page.setDefaultTimeout(3500);
 	const q = (s) => page.locator(s);
-	const click = (s) => q(s).first().click();
+	const settled = () => q('#collection[aria-busy=true]').waitFor({ state: 'detached' });
+	const click = async (s) => {
+		await q(s).first().click();
+		await settled();
+	};
 	const count = async (n) => assert.equal(await q('#count').textContent(), String(n));
 	const saved = () => page.evaluate((k) => localStorage.getItem(k), keys.progress);
 	const seed = (values) =>
@@ -196,8 +200,10 @@ try {
 	await count(1);
 	assert.equal(JSON.parse(await saved())['unknown item'], true);
 	await page.keyboard.press('Control+z');
+	await settled();
 	await count(2);
 	await page.keyboard.press('Control+Shift+z');
+	await settled();
 	await count(1);
 	await click('#undo');
 	await q('#search').fill('Stilltent');
@@ -233,6 +239,7 @@ try {
 	};
 	await upload(backup);
 	await q('#settings').waitFor({ state: 'hidden' });
+	await settled();
 	await count(3);
 	await click('#undo');
 	await count(0);
@@ -293,6 +300,65 @@ try {
 	await page.waitForFunction(() => document.querySelector('#count').textContent === '5');
 	assert.ok(await q('#undo').isDisabled());
 	await other.close();
+
+	// Stale preferences must not silently hide every result.
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await seed({
+		[keys.settings]: '{"hideChecked":"false"}',
+		[keys.filters]: '{"main":{"Retired":true,"Armor":"false"},"sub":{"Armor:Lost":true}}',
+	});
+	await page.reload();
+	assert.equal(await q('.entry').count(), total);
+	assert.equal(await q('#missing').isChecked(), false);
+	await q('#location-search').fill('Miner’s Watch');
+	assert.equal(await q('nav button:not([data-site="-1"]):visible').count(), 1);
+
+	// Queue two edits in the same turn. Neither may overwrite the other.
+	await page.evaluate(() => {
+		const buttons = document.querySelectorAll('.entry .check');
+		buttons[0].click();
+		buttons[1].click();
+	});
+	await settled();
+	await count(2);
+	assert.equal(Object.values(JSON.parse(await saved())).filter(Boolean).length, 2);
+	await click('[data-dialog=settings]');
+	await click('#check-all');
+	await click('.check');
+	assert.equal(await q('#percentage').textContent(), '99%');
+
+	// Hold the writer lock and replace storage before the queued action runs.
+	const replacement = JSON.stringify({ "aren's boots": true });
+	await page.evaluate(([key, raw]) => navigator.locks.request(key, () => {
+		document.querySelector('.entry .check').click();
+		localStorage.setItem(key, raw);
+	}), [keys.progress, replacement]);
+	await settled();
+	assert.equal(await saved(), replacement);
+	await count(1);
+	assert.ok(await q('#undo').isDisabled());
+
+	// A failed write must remain exportable even after a remote update.
+	await page.evaluate(() => {
+		Storage.prototype.setItem = () => { throw new Error('Quota exceeded'); };
+	});
+	await click('.check');
+	await count(0);
+	const writer = await context.newPage();
+	await writer.goto(url);
+	await writer.evaluate((key) => localStorage.setItem(key, '{}'), keys.progress);
+	await q('#warning').filter({ hasText: 'Unsaved changes' }).waitFor();
+	await click('#undo');
+	await count(1);
+	assert.equal(await saved(), '{}');
+	await writer.close();
+	await page.reload();
+	await page.evaluate(() => Object.defineProperty(navigator, 'locks', {
+		get() { throw new Error('Locks unavailable'); },
+	}));
+	await click('.check');
+	await count(1);
+	assert.equal(JSON.parse(await saved())["aren's boots"], true);
 	await seed({ [keys.progress]: '{broken' });
 	await page.reload();
 	await click('.check');

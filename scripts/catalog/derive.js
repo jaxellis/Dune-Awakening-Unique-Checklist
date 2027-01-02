@@ -1,6 +1,8 @@
-import { saveKeys } from '../../src/progress.js';
+import { checkProgress, index } from './validate.js';
 import { updateSites } from './sites.js';
 import { locationLookup } from './locations.js';
+
+export { checkProgress };
 
 const normalize = (name) => name.trim().replaceAll('’', "'");
 const title = (name) => normalize(name).toLowerCase().replaceAll('-', ' ');
@@ -19,12 +21,13 @@ export function classify({ id, name, categories }) {
 		if (['rifles', 'sidearms', 'heavyweapons', 'scatterguns'].includes(category)) return ['Weapon', 'Ranged'];
 	}
 	if (group === 'vehicles') {
-		if (category.endsWith('ornithopter')) return ['Vehicle', 'Aerial'];
+		if (['lightornithopter', 'mediumornithopter', 'transportornithopter'].includes(category)) return ['Vehicle', 'Aerial'];
 		if (['buggy', 'sandbike', 'sandcrawler', 'treadwheel'].includes(category)) return ['Vehicle', 'Land'];
 	}
-	if (group === 'garment' && labels[category]) return ['Armor', labels[category]];
+	if (group === 'garment' && ['lightarmor', 'heavyarmor', 'stillsuits', 'utilitywearables'].includes(category))
+		return ['Armor', labels[category]];
 	if (group === 'augment') {
-		if (labels[category]) return ['Augment', labels[category]];
+		if (['ranged', 'melee', 'armor', 'vehicle', 'misc'].includes(category)) return ['Augment', labels[category]];
 		if (category === 'tool' && /_(powerpack|shield)\d/.test(id))
 			return ['Augment', id.includes('powerpack') ? 'Power Pack' : 'Shield'];
 	}
@@ -34,20 +37,11 @@ export function classify({ id, name, categories }) {
 			[/Extractor/, 'Fluid Extractor'], [/Bloodbag/, 'Bloodbag'],
 			[/Stilltent/, 'Stilltent'], [/^Clapper /, 'Thumper'], [/^The Last Joint$/, 'Repair Tool'],
 		]) if (pattern.test(name)) return ['Tool', kind];
-		const kind = labels[sub] ?? labels[category];
+		const kind = ['suspensor', 'shield', 'powerpack', 'cutteray', 'compactor'].includes(sub)
+			? labels[sub] : ['cartographytools', 'consumables'].includes(category) && labels[category];
 		if (kind) return ['Tool', kind];
 	}
 	throw Error('Review new item type for ' + id + ' (' + categories.join(', ') + ')');
-}
-
-function index(rows, key) {
-	const result = new Map();
-	for (const row of rows) {
-		const id = key(row);
-		if (!id || result.has(id)) throw Error('Missing or duplicate source ID: ' + id);
-		result.set(id, row);
-	}
-	return result;
 }
 
 function findSchematic(cnc, item) {
@@ -59,36 +53,19 @@ function findSchematic(cnc, item) {
 	return record;
 }
 
-export function checkProgress(old, next) {
-	const keys = new Set();
-	const byURL = index(Object.values(next).flat(), (x) => x.url);
-	for (const [tier, list] of Object.entries(next)) {
-		for (const item of list) {
-			const key = saveKeys(tier, item.name)[0];
-			if (keys.has(key)) throw Error('Duplicate save key: ' + key);
-			keys.add(key);
-			const sites = item.location.map((s) => {
-				const match = s.match(/^<loc>([^<>|]+)<\/loc>(?: [^<>|]+)?(\|\|[^<>|]+)?$/);
-				if (!match) throw Error('Invalid location for ' + item.name + ': ' + s);
-				return match[1].toLowerCase() + (match[2] ?? '');
-			});
-			if (!sites.length || new Set(sites).size !== sites.length)
-				throw Error('Missing or duplicate site for ' + item.name);
-		}
-	}
-	if (!byURL.size) throw Error('Empty catalog');
-	for (const [tier, list] of Object.entries(old)) {
-		for (const item of list) {
-			const updated = byURL.get(item.url);
-			if (!updated) throw Error('Missing prior schematic. Review ' + item.name + ' (' + item.url + ')');
-			if (!next[tier]?.includes(updated) || saveKeys(tier, item.name)[0] !== saveKeys(tier, updated.name)[0])
-				throw Error('Review tier or add a save alias in src/progress.js: ' + item.name + ' → ' + updated.name);
-		}
-	}
-}
-
 export function derive(data, old, locations) {
 	const { catalog, loot, tracker, cnc, rewards } = data;
+	index(loot.areas, (area) => area.name);
+	for (const [item, area, source, rate] of loot.drops) {
+		if (![item, area, source].every(Number.isInteger) || !loot.schematics[item] || !loot.areas[area] ||
+			typeof loot.sources[source] !== 'string' || !loot.sources[source].trim() ||
+			!Number.isFinite(rate) || rate <= 0 || rate > 1)
+			throw Error('Invalid drop reference');
+	}
+	for (const [item, area] of loot.purchases) {
+		if (![item, area].every(Number.isInteger) || !loot.schematics[item] || !loot.areas[area]?.vendor)
+			throw Error('Invalid vendor reference');
+	}
 	const { fixed, locations: sites } = updateSites({ ...data, locations });
 	const review = { unconfirmedPolarWrecks: [], unmatchedSchematics: [] };
 	const sources = locationLookup(data, fixed, review);
@@ -100,14 +77,17 @@ export function derive(data, old, locations) {
 	const included = new Set();
 	const matched = new Set();
 	const catalogIds = index(catalog.items, (x) => x.id);
-	for (const id of rows.keys()) {
+	for (const [id, row] of rows) {
 		if (!catalogIds.has(id)) throw Error('UHG schematic missing from the item catalog: ' + id);
+		if (!Array.isArray(row.src) || !row.src.length || new Set(row.src).size !== row.src.length ||
+			row.src.some((code) => typeof code !== 'string' || !code.trim()))
+			throw Error('Invalid UHG source list for ' + id);
 	}
 	const itemBase = 'https://dune.gaming.tools/items/';
 
 	function add(x, schematic, types, location, url = itemBase + x.id) {
 		const tier = tracker.metals[x.tier];
-		if (!tiers[tier]) throw Error('Unknown tier for ' + x.name);
+		if (!Object.hasOwn(tiers, tier)) throw Error('Unknown tier for ' + x.name);
 		if (matched.has(schematic.key)) throw Error('Two items share schematic ' + schematic.key);
 		matched.add(schematic.key);
 		included.add(x.id);
@@ -120,6 +100,7 @@ export function derive(data, old, locations) {
 
 	const sets = new Map();
 	for (const x of catalog.items) {
+		if (x.craftable != null && typeof x.craftable !== 'boolean') throw Error('Check craftable flag for ' + x.id);
 		if (!x.craftable || x.rarity !== 'Unique') continue;
 		const row = rows.get(x.id);
 		const entry = records.get(x.id);
@@ -131,12 +112,18 @@ export function derive(data, old, locations) {
 		const set = row?.srcnote?.QST?.match(/^(Advanced .+) quest chain$/);
 		if (set) {
 			// One quest schematic teaches the whole class set.
-			const id = x.id.replace(/_(boots|gloves|helmet|bottom|top)$/, '');
+			const piece = x.id.match(/^(.+)_(boots|gloves|helmet|bottom|top)$/);
+			if (!piece) throw Error('Unknown class piece ' + x.id);
+			const id = piece[1];
 			const pack = cnc.get(id);
 			if (!pack?.name.endsWith('Armor Set') || pack.tier !== x.tier)
 				throw Error('Review class set for ' + x.id);
-			if (!sets.has(id)) sets.set(id, { pack, quest: set[1], types: classify(x), count: 0 });
-			sets.get(id).count++;
+			const types = classify(x);
+			if (!sets.has(id)) sets.set(id, { pack, quest: set[1], types, count: 0 });
+			const group = sets.get(id);
+			if (types[0] !== 'Armor' || group.types[1] !== types[1] || group.quest !== set[1])
+				throw Error('Inconsistent class set for ' + x.id);
+			group.count++;
 			continue;
 		}
 		const record = findSchematic(cnc, x);

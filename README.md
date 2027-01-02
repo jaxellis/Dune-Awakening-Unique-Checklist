@@ -20,6 +20,8 @@ Click a linked location on a card or the arrow beside a site to open its map. Fo
 
 Tick the checkbox on a card when you find a schematic. The checklist saves automatically in this browser. You can undo a change with Ctrl/Cmd+Z and redo it with Ctrl/Cmd+Shift+Z.
 
+If another tab changes your save, the checklist may ask you to repeat an edit. If a storage warning appears, export your progress before reloading or closing that tab. Browsers without Web Locks can still race during simultaneous edits, so use one tab at a time there.
+
 Before clearing browser data or switching devices, open **Manage progress** (the gear icon) and choose **Export JSON**. Use **Import JSON** to restore the file. Older backups still work. Importing replaces the current checklist, so export it first if you want to keep both.
 
 ## Refresh the checklist

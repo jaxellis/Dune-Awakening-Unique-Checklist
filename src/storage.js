@@ -20,58 +20,86 @@ export function remember(key, data) {
 	try {
 		localStorage.setItem(key, JSON.stringify(data));
 	} catch {
-		warn('Browser storage unavailable. Export your progress before leaving.');
+		if (!blocked && !dirty) warn('Browser storage unavailable. Export your progress before leaving.');
 	}
 }
 
 let lastRaw,
+	dirty = false,
 	blocked = false;
-function read() {
+export let saves = history({});
+
+export function refresh() {
+	if (dirty) {
+		warn('Unsaved changes in this tab. Export before reloading to see the other save.');
+		return;
+	}
 	try {
-		lastRaw = localStorage.getItem(keys.progress);
-		const data = lastRaw === null ? {} : parseProgress(lastRaw);
+		const raw = localStorage.getItem(keys.progress);
+		if (!blocked && raw === lastRaw) return;
+		saves = history(raw === null ? {} : parseProgress(raw));
+		lastRaw = raw;
 		blocked = false;
 		warning.hidden = true;
-		return data;
 	} catch {
 		blocked = true;
 		warn(
 			'Cannot read the saved checklist. The original is untouched. Changes are temporary. Export before leaving.',
 		);
-		return {};
 	}
 }
-export let saves = history(read());
+refresh();
 
-export function refresh() {
-	saves = history(read());
-}
-
-// A background tab must not replace a newer save with its own stale copy.
-export function update(action) {
+function apply(action) {
 	if (!blocked) {
 		try {
 			if (localStorage.getItem(keys.progress) !== lastRaw) {
-				refresh();
-				return 'Progress changed in another tab. Please repeat your last action.';
+				if (!dirty) {
+					refresh();
+					return 'Progress changed in another tab. Please repeat your last action.';
+				}
+				blocked = true;
+				warn('Another tab saved changes. Your edits here are temporary. Export before reloading.');
 			}
 		} catch {
 			blocked = true;
 			warn('Browser storage unavailable. Changes are temporary. Export before leaving.');
 		}
 	}
-	action(saves);
+	if (action(saves) === false) return '';
+	dirty = true;
 	if (!blocked) {
 		const raw = JSON.stringify(saves.data);
 		try {
 			localStorage.setItem(keys.progress, raw);
 			lastRaw = raw;
+			dirty = false;
 			warning.hidden = true;
 		} catch {
 			warn('Could not save progress. Export a backup before leaving.');
 		}
 	}
 	return '';
+}
+
+// Hold the lock across both comparison and write. A storage event can
+// replace the history while waiting, invalidating even undo/redo actions.
+export async function update(action) {
+	const expected = saves;
+	let started = false;
+	const run = () => {
+		started = true;
+		if (expected !== saves) return 'Progress changed in another tab. Please repeat your last action.';
+		return apply(action);
+	};
+	try {
+		const locks = navigator.locks;
+		return locks ? await locks.request(keys.progress, run) : run();
+	} catch (err) {
+		if (started) throw err;
+		// Some private contexts expose the API but deny lock requests.
+		return run();
+	}
 }
 
 export function download() {

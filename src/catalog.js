@@ -1,9 +1,9 @@
 import { saveKeys } from './progress.js';
 
-export function loadCatalog({ entries, sites, icons }) {
+export function loadCatalog({ entries, sites: definitions, icons }) {
 	const tiers = new Map(),
 		types = new Map();
-	sites.forEach((s, id) => Object.assign(s, { id, icon: icons[s.kind], items: [] }));
+	const sites = definitions.map((s, id) => ({ ...s, id, icon: icons[s.kind], items: [] }));
 	const items = entries.map(([tier, name, type, sub, photo, url, locations, addedIn], id) => {
 		const sources = locations.map(([index, note]) => ({ site: sites[index], note }));
 		const search = [
@@ -15,7 +15,7 @@ export function loadCatalog({ entries, sites, icons }) {
 			...sources.flatMap(({ site, note }) => [site.name, site.region, site.kind, note]),
 		]
 			.join(' ')
-			.toLowerCase();
+			.toLowerCase().replaceAll('’', "'");
 		const item = {
 			id,
 			tier,

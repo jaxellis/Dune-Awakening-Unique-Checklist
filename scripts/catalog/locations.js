@@ -10,11 +10,13 @@ const shops = new Map([
 
 export function vendorSource(area, offers) {
 	const { name, vendor } = area;
+	if (!offers.length || !vendor) throw Error('Missing vendor offers for ' + name);
 	const shop = shops.get(name);
 	const currency = offers[0][3];
 	const grades = new Set();
 	const prices = offers.map(([, , price, unit, grade, estimate, pending]) => {
-		if (!Number.isSafeInteger(price) || price <= 0 || !currency || unit !== currency ||
+		if (!Number.isSafeInteger(price) || price <= 0 || typeof currency !== 'string' || !currency.trim() || unit !== currency ||
+			(grade == null && offers.length > 1) ||
 			estimate || pending || grades.has(grade) || (grade != null && ![1,2,3,4,5].includes(grade)))
 			throw Error('Check price or grade for ' + name);
 		grades.add(grade);
@@ -31,15 +33,19 @@ export function vendorSource(area, offers) {
 	return source(shop || name, note, region);
 }
 
-function desertSites(places) {
+function desertSites(places, loot) {
 	// Pool numbers are local to a snapshot. Resolve all layouts to stable item IDs.
+	const drops = new Set(loot.drops.filter(([, a]) => loot.areas[a].name === 'Deep Desert')
+		.map(([i]) => loot.schematics[i][0]));
 	const result = new Map();
 	for (const [layout] of places.layouts) {
 		for (const [site, , pools] of layout) {
 			const name = site.name === 'Grid B4' ? 'The Bolthole' : site.name;
 			if (!name || name.startsWith('Grid ')) throw Error('Check Deep Desert site ' + site.name);
 			for (const pool of pools) {
-				const [id] = places.pools[pool];
+				const [id, region] = places.pools[pool] ?? [];
+				if (!Number.isInteger(pool) || region !== 'The Deep Desert' || !drops.has(id))
+					throw Error('Invalid Deep Desert pool ' + pool + ' for ' + name);
 				if (!result.has(id)) result.set(id, new Set());
 				result.get(id).add(name);
 			}
@@ -73,8 +79,9 @@ function desertDrops(sites, row, tier) {
 function treasure(hint) {
 	if (hint?.startsWith('Deep Desert') && hint.includes('Hagga Basin'))
 		return ['Hagga Basin', 'Deep Desert'].map((region) => source('Buried Treasure', '', region));
-	const grades = [...(hint ?? '').matchAll(/\bG([1-5])\b/g)].map((m) => m[1]);
-	if (!hint?.startsWith('Polar Cap') || !grades.length)
+	const grades = [...(hint ?? '').matchAll(/\bG(\d+)\b/g)].map((m) => m[1]);
+	if (!hint?.startsWith('Polar Cap') || !grades.length || new Set(grades).size !== grades.length ||
+		grades.some((grade) => !/^[1-5]$/.test(grade)))
 		throw Error('Check buried treasure table: ' + hint);
 	const range = '12345'.endsWith(grades.join('')) ? grades[0] + '–5' : grades.join(', ');
 	const label = grades.length === 1 ? 'grade ' + grades[0] : 'grades ' + range;
@@ -82,7 +89,7 @@ function treasure(hint) {
 }
 
 export function locationLookup({ loot, places, rewards, thresholds }, fixed, review) {
-	const desert = desertSites(places);
+	const desert = desertSites(places, loot);
 	const offers = Object.groupBy(loot.purchases, ([i]) => loot.schematics[i][0]);
 	const drops = Object.groupBy(loot.drops, ([i]) => loot.schematics[i][0]);
 	return ({ id, tier }, row) => {
@@ -103,6 +110,7 @@ export function locationLookup({ loot, places, rewards, thresholds }, fixed, rev
 				if (fallen) review.unconfirmedPolarWrecks.push(id);
 				else if (!has('PS')) throw Error('Check Polar Sink drop for ' + id);
 			} else if (area.name === 'Deep Desert') {
+				if (fallen && !has('wreckDDF')) throw Error('Check Deep Desert wreck for ' + id);
 				if (!desert.has(id) && !fallen) throw Error('No Deep Desert layout for ' + id);
 			} else if (area.name === 'Forgotten Testing Station') {
 				if (!has('QST')) throw Error('Check gated lab for ' + id);
@@ -127,6 +135,7 @@ export function locationLookup({ loot, places, rewards, thresholds }, fixed, rev
 		for (const [area, list] of Object.entries(vendors)) result.push(vendorSource(loot.areas[area], list));
 		const reward = rewards.get(id);
 		if (reward) {
+			if (!thresholds?.get(reward)) throw Error('Missing contribution threshold for ' + id);
 			result.push(source('Landsraad Tier ' + reward, thresholds.get(reward) + ' contribution points · Possible reward', 'Landsraad'));
 		} else if (has('LR')) result.push(source('House representatives', 'Rotating contribution reward', 'Landsraad'));
 

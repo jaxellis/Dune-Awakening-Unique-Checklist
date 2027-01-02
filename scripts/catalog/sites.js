@@ -58,12 +58,13 @@ const chests = {
 function haggaLinks(sites, html) {
 	const pins = new Map();
 	for (const [, id, label] of html.matchAll(/data-index-go="arrakis-(\d+)">([^<]+)<\/button>/g)) {
+		if (pins.has(id)) throw Error('Duplicate Itemaps pin ' + id);
 		pins.set(id, label.replaceAll('&#39;', "'").toLowerCase());
 	}
 	for (const site of sites) {
 		const name = site.location;
 		if (name === 'Fallen Shipwrecks') continue;
-		let id = chests[name];
+		let id = Object.hasOwn(chests, name) && chests[name];
 		if (id) {
 			if (!pins.get(id)?.endsWith('schematic chest')) throw Error(`Check Itemaps chest ${id} for ${name}`);
 		} else {
@@ -87,7 +88,6 @@ const coords = (pin) => [pin.x, pin.y].join(',');
 
 function polarSites(pins, sites, polarMap, add) {
 	const remaining = new Map(pins.map((pin) => [coords(pin), pin]));
-	if (remaining.size !== pins.length) throw Error('Duplicate Polar Sink pin coordinates');
 	for (const [name, note, ...points] of polar) {
 		const site = sites.find((s) => s.location === name);
 		if (!site) throw Error(`Missing Polar Sink location ${name}`);
@@ -116,6 +116,10 @@ function polarSites(pins, sites, polarMap, add) {
 
 export function updateSites({ map, polarMap, itemaps, loot, locations }) {
 	locations = structuredClone(locations);
+	if (new Set(polarMap.pins.map(([id]) => id)).size !== polarMap.pins.length)
+		throw Error('Duplicate GamesOMG pin ID');
+	if (new Set(map.items.map((id) => id.toLowerCase())).size !== map.items.length)
+		throw Error('Duplicate map item ID');
 	const fixed = new Map();
 	const basin = Object.entries(locations)
 		.filter(([region]) => !['Polar Sink', 'Overland'].includes(region))
@@ -126,23 +130,29 @@ export function updateSites({ map, polarMap, itemaps, loot, locations }) {
 	for (const region of ['Hagga Basin', 'Polar Sink']) {
 		const pins = map.boards[region]?.pins;
 		if (!pins?.length) throw Error(`YieldWorks map has no pins for ${region}`);
+		if (new Set(pins.map(coords)).size !== pins.length) throw Error('Duplicate pin coordinates in ' + region);
 		const drops = new Map();
 		for (const [item, area, source] of loot.drops) {
-			const kind = loot.sources[source];
-			if (loot.areas[area].name !== region || kind.startsWith('Fallen Shipwreck')) continue;
-			const id = loot.schematics[item][0].toLowerCase();
+			const kinds = loot.sources[source];
+			if (loot.areas[area].name !== region || kinds.startsWith('Fallen Shipwreck')) continue;
+			const id = loot.schematics[item][0];
 			if (!drops.has(id)) drops.set(id, new Set());
-			drops.get(id).add(kind);
+			for (const kind of kinds.split(' · ')) drops.get(id).add(kind);
 		}
-		const seen = new Set();
+		const seen = new Map();
 		function add(pin, name, note) {
 			const text = `<loc>${name}</loc>` + (note ? ' ' + note : '');
-			if (!pin.rates?.length) throw Error(`No loot for ${name} (${coords(pin)})`);
-			for (const [index] of pin.rates) {
+			if (![pin.x, pin.y].every(Number.isFinite) || !pin.rates?.length)
+				throw Error(`Invalid loot pin for ${name} (${coords(pin)})`);
+			const indices = new Set();
+			for (const [index, rate] of pin.rates) {
+				if (!Number.isInteger(index) || indices.has(index) || !Number.isFinite(rate) || rate <= 0 || rate > 1)
+					throw Error('Invalid pin rate at ' + name);
+				indices.add(index);
 				const id = map.items[index]?.toLowerCase();
-				const kinds = [...(drops.get(id) || [])].filter((kind) => kind.split(' · ').includes(pin.source));
-				if (!kinds.length) throw Error(`Unexpected ${id ?? index} in ${pin.source} at ${name} (${coords(pin)})`);
-				for (const kind of kinds) seen.add(id + ':' + kind);
+				if (!drops.get(id)?.has(pin.source)) throw Error(`Unexpected ${id ?? index} in ${pin.source} at ${name} (${coords(pin)})`);
+				if (!seen.has(id)) seen.set(id, new Set());
+				seen.get(id).add(pin.source);
 				if (!fixed.has(id)) fixed.set(id, []);
 				if (!fixed.get(id).includes(text)) fixed.get(id).push(text);
 			}
@@ -160,7 +170,7 @@ export function updateSites({ map, polarMap, itemaps, loot, locations }) {
 		}
 		for (const [id, kinds] of drops)
 			for (const kind of kinds)
-				if (!seen.has(id + ':' + kind)) throw Error(`No ${region} pin for ${id} (${kind})`);
+				if (!seen.get(id)?.has(kind)) throw Error(`No ${region} pin for ${id} (${kind})`);
 	}
 
 	const dungeons = new Set([...locations.Overland, ...locations['Polar Sink']].filter(
@@ -170,11 +180,12 @@ export function updateSites({ map, polarMap, itemaps, loot, locations }) {
 		if (!url?.includes('/testing-stations/')) continue;
 		if (!/^https:\/\/dune\.gaming\.tools\/testing-stations\/dungeon_[a-z0-9_]+$/.test(url))
 			throw Error(`Unexpected dungeon URL for ${name}: ${url}`);
+		if (map !== 'polar' && map !== 'overland') throw Error('Unknown dungeon region for ' + name);
 		const region = map === 'polar' ? 'Polar Sink' : 'Overland';
 		const site = locations[region].find((s) => s.location === name);
 		if (!site) throw Error(`Add dungeon ${name} to ${region} in locations.json`);
+		if (!dungeons.delete(site)) throw Error('Duplicate or unexpected dungeon ' + name);
 		site.url = url;
-		dungeons.delete(site);
 	}
 	for (const site of dungeons) throw Error(`No current dungeon map for ${site.location}`);
 	return { locations, fixed };
